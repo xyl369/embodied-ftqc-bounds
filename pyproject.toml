@@ -1,0 +1,13 @@
+[project]
+name = "vmad-paper1-embodied-ftqc"
+version = "0.1.0"
+description = "Add your description here"
+requires-python = ">=3.12"
+dependencies = [
+    "matplotlib>=3.11.2",
+    "numpy>=2.5.5",
+    "pymatching>=2.4.0",
+    "pytest>=9.2.0",
+    "scipy>=1.18.1",
+    "stim>=1.16.0",
+]

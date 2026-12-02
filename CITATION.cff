@@ -1,0 +1,20 @@
+cff-version: 1.2.0
+message: "If you use this simulation framework or manuscript, please cite it as below."
+title: "Environmental and Thermodynamic Resource Bounds on Embodied Fault-Tolerant Quantum Computation under Correlated Ionizing-Radiation Bursts and Multi-Stage Cryogenic Heat Leaks"
+version: "1.0.1"
+date-released: "2026-12-01"
+license: MIT
+authors:
+  - family-names: Li
+    given-names: Xiaoyi
+    orcid: "https://orcid.org/0009-0000-0482-2376"
+repository-code: "https://github.com/xyl369/embodied-ftqc-bounds"
+url: "https://xyl369.github.io/vmad-research/"
+keywords:
+  - fault-tolerant quantum computation
+  - surface code
+  - correlated radiation bursts
+  - Stim
+  - PyMatching
+  - cryogenic thermodynamics
+  - quantum erasure code

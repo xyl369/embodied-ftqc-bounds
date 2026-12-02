@@ -1,0 +1,279 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[margin=2.15cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{xcolor}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage[colorlinks=true,linkcolor=blue!60!black,citecolor=blue!60!black,urlcolor=blue!60!black]{hyperref}
+
+\title{\textbf{Environmental and Thermodynamic Resource Bounds on Embodied Fault-Tolerant Quantum Computation under Correlated Ionizing-Radiation Bursts and Multi-Stage Cryogenic Heat Leaks}}
+
+\author{
+  Xiaoyi Li\thanks{Independent Researcher. ORCID: \href{https://orcid.org/0009-0000-0482-2376}{0009-0000-0482-2376}. Research portal: \url{https://xyl369.github.io/vmad-research/}.} \\
+  \small Independent Theoretical and Computational Researcher
+}
+\date{December 1, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Lloyd's bound ($\sim 1.71\times 10^{61}$ ops/yr for $10^3\,\mathrm{kg}$) omits three coupled bottlenecks of superconducting fault-tolerant quantum computers: correlated radiation bursts, cryogenic heat loads, and ambient heat rejection. Coupling $1.10\times 10^7$-shot \textsc{Stim}+\textsc{PyMatching} surface-code simulations to a five-stage cryostat model and Litinski $O(d^3)$ distillation ($K_{\mathrm{active}}=21$ tiles) across eight Pb/Cu-shielded environments gives five results: (i) under full-circuit $p_{\mathrm{core}}=0.75$ bursts, exact erasure MWPM yields $8.6\times$--$200\times$ gains once $d\ge 2r_b+3$, random die averaging cuts failure $3.7\times$--$6.2\times$, and $+1\,a_q$ hard halos degrade short bursts ($0.4\times$--$0.8\times$) yet suppress $20$--$33\,\mu\mathrm{s}$ Ta/Al tails $3.1\times$--$5.8\times$; (ii) under Willow-calibrated chip-wide bursts, monolithic surface chips cap at $1.49\times 10^4$ $T$-gates and $[[4,2,2]]$ clusters lock at $5.30\times 10^9$ across all tiers ($1.00\times 10^{11}$ with Pb/Cu), while $[[13,11,2]]$ boosts deep sites $1.69\times$; (iii) in $<50\,\mathrm{K}$ space ADRs ($\eta_C=0.05$), $1\,\mathrm{mW/q}$ $4\,\mathrm{K}$ Cryo-CMOS drops $4.9\times$ ($432.6\to 87.6\,\mathrm{mW/q}$ at $20\,\mathrm{K}$), while $10\,\mu\mathrm{W/q}$ $4\,\mathrm{K}$ SFQ reaches $2.48\,\mathrm{mW/q}$; (iv) continuous thermal feasibility gives $0$ $T$-gates for $[[4,2,2]]$ Cryo-CMOS in lunar/space sites, while $4\,\mathrm{K}$ SFQ unlocks $2.86\times 10^9$ $T$-gates/yr in a $20\,\mathrm{K}$, $112.6\,\mathrm{W}$ lunar PSR ($134\times$ above a $360\,\mathrm{W}$ lava tube), vs.\ $0$ on a $10\,\mathrm{mW}$, $18.1\,\mathrm{K}$ plate; and (v) deep sinks ($4\,\mathrm{km}$ ocean: $7.08\times 10^{14}$--$1.87\times 10^{16}$; LNGS: $9.80\times 10^{12}$--$2.52\times 10^{14}$ $T$-gates/yr) form the Pareto optimum, $45$--$55$ orders below Lloyd.
+\end{abstract}
+
+\section{Introduction}
+\label{sec:intro}
+
+Fundamental limits on physical information processing---Landauer's erasure bound~\cite{Landauer1961}, the Bekenstein entropy limit~\cite{Bekenstein1981}, and Lloyd's Margolus--Levitin operational ceiling~\cite{Lloyd2000}---bound total computation strictly by mass-energy $Mc^2$ and temperature. For a $M = 10^3\,\mathrm{kg}$ system operating over $\tau = 1\,\mathrm{yr}$, Lloyd's ceiling permits $2Mc^2\tau/(\pi\hbar) \approx 1.712\times 10^{61}$ elementary operations. In real superconducting fault-tolerant quantum computers (FTQCs)~\cite{Fowler2012}, achievable logical throughput falls tens of orders of magnitude below this abstract limit because three hardware-level physical constraints couple multiplicatively across the architecture.
+
+First, large superconducting qubit arrays suffer spatiotemporally correlated error bursts induced by cosmic rays and ambient $\gamma$-ray radioactivity~\cite{Vepsalainen2020,Wilen2021,Cardani2021,Martinis2021,McEwen2022,Cardani2023EPJC}. On Google's Sycamore processor, unmitigated ionizing impacts triggered chip-wide quasiparticle bursts roughly once every $10\,\mathrm{s}$~\cite{McEwen2022}. Even with superconducting gap engineering and phonon downconversion~\cite{Iaia2022}, Google's 105-qubit Willow processor achieved below-threshold surface-code suppression ($\Lambda = 2.14 \pm 0.02$, $1.1\,\mu\mathrm{s}$ cycle time) while still exhibiting a repetition-code error floor near $10^{-10}$ per cycle at $d=29$ driven by rare correlated bursts roughly once per hour~\cite{Willow2025}. Recent synchronous coincidence experiments by Harrington \emph{et al.}~\cite{Harrington2025NatComm} demonstrated that cosmic-ray muons account for $17.1\% \pm 1.3\%$ of correlated events in unshielded surface laboratories (with environmental $\gamma$-rays contributing $\sim 82.9\%$), while Li \emph{et al.}~\cite{Li2025NatComm} directly measured Ta/Al quasiparticle recovery times of $21 \pm 2\,\mu\mathrm{s}$ and $36 \pm 3\,\mu\mathrm{s}$. Deep-underground laboratories such as Laboratori Nazionali del Gran Sasso (LNGS, $3.8\,\mathrm{km.w.e.}$) suppress cosmic muons by nearly six orders of magnitude~\cite{MeiHime2006,Cardani2021,DeDominicis2026}, exposing internal cryostat and printed-circuit-board (PCB) radioactivity as the shared residual floor~\cite{Cardani2023EPJC}. At the code level, Tan, Pattison, McEwen, and Preskill~\cite{Tan2026PRA} recently analyzed uniform single-round circuit-level bursts on rotated surface codes under standard decoding, whereas sensor-assisted erasure reweighting~\cite{Orrell2021} and Quantum Singleton-compliant distributed multi-chip erasure codes $[[N, N-2, 2]]$ ($N \ge 4$)~\cite{Xu2022} address burst survivability through dynamic decoding and substrate isolation.
+
+Second, sustaining superconducting qubits at $20\,\mathrm{mK}$ requires multi-stage refrigeration and control/readout wiring whose conductive heat leaks and active cryogenic dissipation dominate wall power~\cite{Krinner2019,Bardin2019JSSC,McDermott2018QST}. Full-stack thermodynamic analyses by Fellous-Asiani \emph{et al.}~\cite{FellousAsiani2021,FellousAsiani2023} established how dilution-refrigerator Carnot factors constrain scalable terrestrial architectures, yet no existing framework simultaneously accounts for First- and Second-Law controller placement ($300\,\mathrm{K}$ coaxial bundles vs.\ $4\,\mathrm{K}$ Cryo-CMOS vs.\ $4\,\mathrm{K}$ single-flux-quantum [SFQ] logic), the mechanical transition from industrial dilution refrigerators ($\eta_C \approx 0.20$) to space-qualified $<50\,\mathrm{K}$ sorption/adiabatic demagnetization refrigerators (ADRs, $\eta_C \approx 0.05$), and correlated radiation bursts across non-terrestrial sinks.
+
+Third, non-Clifford magic-state distillation imposes an $O(d^3)$ spacetime volume overhead~\cite{Litinski2019} across simultaneously active factory and algorithmic data tiles ($K_{\mathrm{active}} = K_{\mathrm{fac}} + K_{\mathrm{data}}$). Because superconducting transmons have $T_1, T_2 \sim 100\,\mu\mathrm{s}$, a processor cannot duty-cycle a logical computation across macroscopic off-periods: continuous FTQC requires the minimum active qubit array $N_{\min}(d) = m_{\mathrm{mod}}\,2 K_{\mathrm{active}} d^2$ to fit strictly inside the steady-state ambient heat-rejection ceiling $P_{\mathrm{env}}$ of the host environment---whether a $10\,\mathrm{MW}$ surface datacenter, a $1\,\mathrm{MW}$ underground cavern, a $100\,\mathrm{MW}$ abyssal ocean convective sink, a $32\,\mathrm{kW}$ cold-base Antarctic ice sheet, a $360\,\mathrm{W}$ lunar lava tube, or a radiative vacuum sink in space or an $18\text{--}20\,\mathrm{K}$ lunar permanently shadowed region (PSR)~\cite{Paige2010Diviner}.
+
+In this work, we unify all three bottlenecks into a single zero-new-physics, fully reproducible framework. Extending Tan \emph{et al.}~\cite{Tan2026PRA}, we execute $1.10\times 10^7$ circuit shots with \textsc{Stim}~\cite{Gidney2021Stim} and \textsc{PyMatching}~\cite{Higgott2022PyMatching,Higgott2025SparseBlossom} covering finite-radius spatial bursts ($p_{\mathrm{core}} = 0.75$ hitting data qubits, ancillas, and readout), multi-round Ta/Al quasiparticle tails, random die impact averaging, and both exact and non-oracle halo-padded erasure decoders. Coupling these results to Singleton-compliant $[[4,2,2]]$ and $[[13,11,2]]$ multi-chip erasure clusters and our First-Law multi-stage cryostat model yields exact continuous FTQC ceilings across eight primary-literature-anchored physical environments.
+
+\section{Primary-Literature-Anchored Environments and Uniform Shielding}
+\label{sec:environments}
+
+To enforce apples-to-apples fairness across planetary and subterranean sites, we standardize all enclosed deployments with a \textbf{uniform local radiopure cryostat shield} ($4\pi$, $10\,\mathrm{cm}$ Pb + $5\,\mathrm{cm}$ OFHC Cu, mass $\sim 200\,\mathrm{kg}$), providing $\sim 500\times$ attenuation of external $1.46\text{--}2.61\,\mathrm{MeV}$ $\gamma$-rays down to the \textbf{shared internal cryostat/PCB radiopurity floor} $\Phi_{\gamma,\mathrm{int}} = 1.0\times 10^{-5}\,\mathrm{cm}^{-2}\mathrm{s}^{-1}$ measured by Cardani \emph{et al.}~\cite{Cardani2023EPJC} and De Dominicis \emph{et al.}~\cite{DeDominicis2026}. Table~\ref{tab:envs} lists the eight host environments, distinguishing exact penetrating cosmic-ray particle species $\Phi_{\mathrm{CR,pen}}$ (atmospheric muons on Earth; shallow lunar GCR secondary neutrons/hadrons in $\sim 3\text{--}5\,\mathrm{m}$ [$10\,\mathrm{m.w.e.}$] regolith vaults thermally linked via cryogenic heat pipes to crater-floor radiators; penetrating lunar GCR prompt/decay muons under $150\,\mathrm{m.w.e.}$ basalt; primary $1\,\mathrm{AU}$ GCR protons/HZE in space) alongside both unshielded ($\Phi_\gamma^{\mathrm{unsh}}$) and Pb/Cu-shielded ($\Phi_\gamma^{\mathrm{Pb/Cu}}$) $\gamma$-ray fluxes.
+
+\begin{table*}[t]
+\centering
+\caption{Physical parameters of the eight host environments anchored to primary experimental literature. Bold $\gamma$-ray values indicate the active baseline mode: all enclosed planetary/subterranean sites share a uniform $10\,\mathrm{cm}$ Pb / $5\,\mathrm{cm}$ Cu cryostat shield ($\sim 500\times$ $\gamma$ attenuation floored at the shared internal PCB/cryostat limit $\Phi_{\gamma,\mathrm{int}} = 1.0\times 10^{-5}\,\mathrm{cm}^{-2}\mathrm{s}^{-1}$~\cite{Cardani2023EPJC}), whereas the Surface Lab is anchored unshielded to Sycamore/Willow~\cite{McEwen2022,Willow2025,Harrington2025NatComm} (and tested separately with Pb/Cu shielding) and $1\,\mathrm{AU}$ Space uses a thin Al hull (where heavy Pb would induce GCR spallation). Hardware mitigation factor $f_{\mathrm{hw}} = 2.8\times 10^{-3}$ reproduces Willow's $\sim 1\,\mathrm{hr}^{-1}$ residual burst floor.}
+\label{tab:envs}
+\setlength{\tabcolsep}{2.8pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}lcccccccc@{}}
+\toprule
+\textbf{Physical Environment} & $T_{\mathrm{env}}$ [K] & $P_{\mathrm{env}}$ [W] & Depth [m.w.e.] & $\Phi_{\mathrm{CR,pen}}$ [$\mathrm{cm}^{-2}\mathrm{s}^{-1}$] & $\Phi_{\gamma}^{\mathrm{unsh}}$ [$\mathrm{cm}^{-2}\mathrm{s}^{-1}$] & $\Phi_{\gamma}^{\mathrm{Pb/Cu}}$ [$\mathrm{cm}^{-2}\mathrm{s}^{-1}$] & Dominant CR Species & Basis / Source \\
+\midrule
+1. Surface Lab (Unsh.\ Ref.) & $300.0$ & $1.0\times 10^7$ & $0$ & $1.67\times 10^{-2}$ & $\mathbf{8.10\times 10^{-2}}$ & $1.6\times 10^{-4}$ & Atm.\ $\mu^\pm$ & PDG~\cite{PDG2024}; Harrington~\cite{Harrington2025NatComm} \\
+2. Underground LNGS & $285.0$ & $1.0\times 10^6$ & $3800$ & $2.58\times 10^{-8}$ & $8.0\times 10^{-2}$ & $\mathbf{1.0\times 10^{-5}}$ & Atm.\ $\mu^\pm$ & Mei--Hime~\cite{MeiHime2006}; Cardani~\cite{Cardani2023EPJC} \\
+3. Deep Ocean ($4\,\mathrm{km}$) & $275.0$ & $1.0\times 10^8$ & $4000$ & $7.0\times 10^{-9}$ & $5.0\times 10^{-3}$ & $\mathbf{1.0\times 10^{-5}}$ & Atm.\ $\mu^\pm$ & Mei--Hime~\cite{MeiHime2006}; convective sink \\
+4. East Antarctica ($2\,\mathrm{km}$) & $263.0$ & $3.2\times 10^4$ & $2000$ & $1.6\times 10^{-7}$ & $1.0\times 10^{-5}$ & $\mathbf{1.0\times 10^{-5}}$ & Atm.\ $\mu^\pm$ & Mei--Hime~\cite{MeiHime2006}; $0.032\,\mathrm{W/m^2}\times 1\,\mathrm{km^2}$ \\
+5. Lunar Aristarchus Tube & $250.0$ & $3.6\times 10^2$ & $150$ & $1.5\times 10^{-4}$ & $2.5\times 10^{-1}$ & $\mathbf{5.0\times 10^{-4}}$ & Lunar GCR $\mu^\pm$ & $0.036\,\mathrm{W/m^2}\times 10^4\,\mathrm{m^2}$; Pb/Cu \\
+6. Lunar PSR (Passive) & $18.1$ & $1.0\times 10^{-2}$ & $10$ & $2.0\times 10^{-2}$ & $2.0\times 10^{-2}$ & $\mathbf{4.0\times 10^{-5}}$ & GCR sec.\ $n/h$ & $1.83\,\mathrm{m}^2$ $\epsilon=0.90$ plate~\cite{Paige2010Diviner} \\
+7. Lunar PSR (Diviner) & $20.0$ & $1.126\times 10^2$ & $10$ & $2.0\times 10^{-2}$ & $2.0\times 10^{-2}$ & $\mathbf{4.0\times 10^{-5}}$ & GCR sec.\ $n/h$ & $240\,\mathrm{m}$ pixel $+1\,\mathrm{K}$ ($\epsilon_{\mathrm{IR}}\approx 1$)~\cite{Paige2010Diviner} \\
+8. Space L4/L5 DRO Wing & $30.0$ & $1.0\times 10^2$ & $0.05$ & $4.0$ & $\mathbf{5.0\times 10^{-3}}$ & --- & $1\,\mathrm{AU}$ primary GCR & PDG~\cite{PDG2024}; $1{,}210\,\mathrm{m}^2$ 2-sided $\epsilon=0.90$ wing \\
+\bottomrule
+\end{tabular}}
+\end{table*}
+
+Two direct experimental anchors calibrate the radiation rates:
+\begin{enumerate}
+  \item \textbf{Surface calibration:} Combining the sea-level muon flux $\Phi_\mu = 1.67\times 10^{-2}\,\mathrm{cm}^{-2}\mathrm{s}^{-1}$~\cite{PDG2024} with Harrington \emph{et al.}'s measured $17.1\% \pm 1.3\%$ cosmic-ray coincidence share~\cite{Harrington2025NatComm} gives unshielded lab $\gamma$-ray flux $\Phi_\gamma = 8.10\times 10^{-2}\,\mathrm{cm}^{-2}\mathrm{s}^{-1}$ (total $9.77\times 10^{-2}\,\mathrm{cm}^{-2}\mathrm{s}^{-1}$), yielding $0.098\,\mathrm{Hz}$ (one burst per $10.2\,\mathrm{s}$) on a $1\,\mathrm{cm}^2$ Sycamore die~\cite{McEwen2022}. Applying Willow-class gap-engineering and phonon-trapping mitigation $f_{\mathrm{hw}} = 2.8\times 10^{-3}$ gives $2.74\times 10^{-4}\,\mathrm{Hz/cm}^2$ ($\approx 1\,\mathrm{hr}^{-1}$), reproducing Willow's rare correlated burst floor~\cite{Willow2025}. Adding a $10\,\mathrm{cm}$ Pb/Cu shield on the surface suppresses $\Phi_\gamma$ to $1.62\times 10^{-4}$, leaving an irreducible sea-level muon floor ($5.8\times$ reduction).
+  \item \textbf{Strict deep-overburden ordering and internal cryostat floor:} Under uniform Pb/Cu shielding and the shared $1.0\times 10^{-5}\,\mathrm{cm}^{-2}\mathrm{s}^{-1}$ internal PCB/cryostat floor~\cite{Cardani2023EPJC}, total ionizing flux strictly preserves overburden monotonicity: $4\,\mathrm{km}$ Deep Ocean ($1.0007\times 10^{-5}$) $<$ $3.8\,\mathrm{km}$ LNGS ($1.0026\times 10^{-5}$) $<$ $2\,\mathrm{km}$ East Antarctica ($1.016\times 10^{-5}\,\mathrm{cm}^{-2}\mathrm{s}^{-1}$). Beyond $\sim 2\,\mathrm{km.w.e.}$, internal cryostat material radiopurity dominates unless dark-matter-grade cryostats ($\sim 10^{-7}\,\mathrm{cm}^{-2}\mathrm{s}^{-1}$) are deployed. In the lunar Aristarchus lava tube ($150\,\mathrm{m.w.e.}$ basalt), uniform $10\,\mathrm{cm}$ Pb/Cu shielding cuts natural KREEP $\gamma$-rays $500\times$ ($0.25 \to 5.0\times 10^{-4}\,\mathrm{cm}^{-2}\mathrm{s}^{-1}$), yielding a total shielded flux of $6.5\times 10^{-4}\,\mathrm{cm}^{-2}\mathrm{s}^{-1}$ ($385\times$ below unshielded KREEP).
+\end{enumerate}
+
+\section{Full-Circuit \textsc{Stim} + \textsc{PyMatching} Correlated-Burst Simulations}
+\label{sec:stim}
+
+\subsection{Full-Circuit Burst Model and Three Decoding Protocols}
+Using \textsc{Stim}~v1.16.0~\cite{Gidney2021Stim} and Sparse-Blossom \textsc{PyMatching}~v2.4.0~\cite{Higgott2022PyMatching,Higgott2025SparseBlossom}, we simulate unrolled rotated surface-code $Z$-memory circuits (\texttt{surface\_code:\allowbreak rotated\_memory\_z}) with uniform background circuit-level depolarizing noise $p_{\mathrm{phys}}$. Unlike uniform chip-wide single-round bursts~\cite{Tan2026PRA}, real substrate phonon impacts produce spatially localized footprints of Euclidean radius $r_b$ (in lattice units $a_q$) that corrupt \emph{both} data qubits and syndrome ancillas as well as measurement readout. For burst rounds $k = 0,\dots,R_{\mathrm{burst}}-1$ starting at $r_0$ with amplitude
+\begin{equation}
+  p_k = \min\!\left(0.75,\; p_{\mathrm{peak}}\exp\!\left(-\frac{k}{\tau_{\mathrm{qp}}/t_{\mathrm{cyc}}}\right)\right), \qquad p_{\mathrm{meas},k} = \frac{2}{3}p_k,
+\end{equation}
+we inject: (i) \texttt{X\_ERROR}$(p_{\mathrm{meas},k})$ immediately before \texttt{MR} on all hit ancillas (reaching $50\%$ readout scrambling at $p_k=0.75$), (ii) \texttt{DEPOLARIZE1}$(p_k)$ immediately after \texttt{MR} on all hit data qubits (true $50\%$ marginal $X/Z$ maximal depolarization at $p_k=0.75$), and (iii) \texttt{X\_ERROR}$(p_{\mathrm{meas},k})$ immediately after \texttt{MR} on hit ancillas (post-reset error). Every burst circuit is decoded with three contrasting MWPM decoders:
+\begin{enumerate}
+  \item \textbf{Burst-Blind MWPM:} Static background detector error model (DEM) at $p_{\mathrm{phys}}$.
+  \item \textbf{Exact Burst-Aware Erasure MWPM:} Exact burst-perturbed DEM (ideal hardware-veto / sub-lattice localization benchmark~\cite{Orrell2021}).
+  \item \textbf{Non-Oracle Halo-Padded MWPM:} Models imperfect localization uncertainty of $\pm 1.0\,a_q$ by shifting the estimated burst centroid by $(+0.7, +0.7)\,a_q$ (or uniform random jitter $|\delta\mathbf{r}| \le 1.0\,a_q$ in Suite~D) and applying a hard over-padded erasure prior ($r_{\mathrm{dec}} = r_b + 1.0\,a_q$) so the true burst core is enclosed without exact oracle coordinates.
+\end{enumerate}
+
+\subsection{High-Shot Baseline Calibration (Suite A)}
+Table~\ref{tab:suite_a} reports our high-shot Suite~A calibration ($3.85\times 10^6$ shots, including $10^6$ shots at $p_{\mathrm{phys}}=10^{-3}, d=7$) with exact $95\%$ Wilson confidence intervals, explicit $95\%$ CL upper bounds whenever $<5$ logical errors are observed, and inverse-variance weighted log-linear fits to $\varepsilon_L^{(0)}(d) = A_0\,\Lambda^{-(d+1)/2}$ strictly over statistically resolved bins ($\ge 10$ errors). At $p_{\mathrm{phys}} = 5\times 10^{-3}$, \textsc{Stim} yields $\Lambda = 1.92 \pm 0.03$ and $\varepsilon_L^{(0)}(7) = 1.53\times 10^{-3}$, closely bracketing Google Willow's measured $\Lambda = 2.14 \pm 0.02$ and $1.43\times 10^{-3}$~\cite{Willow2025}. For the main resource analysis we adopt $p_{\mathrm{phys}} = 1.0\times 10^{-3}$ ($\Lambda = 12.83 \pm 1.75$, $A_0 = 0.0497$) and report $p_{\mathrm{phys}} = 1.5\times 10^{-3}$ ($\Lambda = 7.53 \pm 0.66$) as a sensitivity check.
+
+\begin{table*}[t]
+\centering
+\caption{High-shot baseline uncorrelated rotated surface-code logical error rates per cycle $\varepsilon_L^{(0)}(d)$ from \textsc{Stim} + \textsc{PyMatching} (Suite~A; $3.85\times 10^6$ total shots). Bins with $<5$ observed errors report exact $95\%$ CL Wilson upper bounds; $\Lambda \pm \sigma_\Lambda$ is obtained via inverse-variance weighted regression strictly over bins with $\ge 10$ errors.}
+\label{tab:suite_a}
+\setlength{\tabcolsep}{3.5pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}cccccc@{}}
+\toprule
+$p_{\mathrm{phys}}$ & $\varepsilon_L^{(0)}(d=3)$ (errs/shots) & $\varepsilon_L^{(0)}(d=5)$ (errs/shots) & $\varepsilon_L^{(0)}(d=7)$ (errs/shots) & $\varepsilon_L^{(0)}(d=9)$ (errs/shots) & Weighted $\Lambda \pm \sigma_\Lambda$ ($A_0$) \\
+\midrule
+$1.0\times 10^{-3}$ & $2.94\times 10^{-4}$ ($88/100\mathrm{k}$) & $2.67\times 10^{-5}$ ($40/300\mathrm{k}$) & $1.43\times 10^{-6}$ ($10/1000\mathrm{k}$) & $<8.54\times 10^{-7}$ ($0/500\mathrm{k}$, $95\%$ CL) & $12.83 \pm 1.75$ ($0.0497$) \\
+$1.5\times 10^{-3}$ & $6.72\times 10^{-4}$ ($161/80\mathrm{k}$) & $9.74\times 10^{-5}$ ($73/150\mathrm{k}$) & $1.11\times 10^{-5}$ ($31/400\mathrm{k}$) & $1.67\times 10^{-6}$ ($6/400\mathrm{k}$) & $7.53 \pm 0.66$ ($0.0387$) \\
+$2.0\times 10^{-3}$ & $1.01\times 10^{-3}$ ($241/80\mathrm{k}$) & $1.88\times 10^{-4}$ ($94/100\mathrm{k}$) & $4.29\times 10^{-5}$ ($60/200\mathrm{k}$) & $9.26\times 10^{-6}$ ($25/300\mathrm{k}$) & $4.85 \pm 0.26$ ($0.0232$) \\
+$3.0\times 10^{-3}$ & $1.97\times 10^{-3}$ ($354/60\mathrm{k}$) & $6.28\times 10^{-4}$ ($188/60\mathrm{k}$) & $1.82\times 10^{-4}$ ($102/80\mathrm{k}$) & $5.78\times 10^{-5}$ ($52/100\mathrm{k}$) & $3.26 \pm 0.13$ ($0.0211$) \\
+$5.0\times 10^{-3}$ & $5.40\times 10^{-3}$ ($961/60\mathrm{k}$) & $2.75\times 10^{-3}$ ($815/60\mathrm{k}$) & $1.53\times 10^{-3}$ ($849/80\mathrm{k}$) & $7.47\times 10^{-4}$ ($668/100\mathrm{k}$) & $1.92 \pm 0.03$ ($0.0198$) \\
+\bottomrule
+\end{tabular}}
+\end{table*}
+
+\subsection{Spatial Thresholds, Random Die Averaging, and the Hard-Halo Crossover (Suites B--D)}
+Figure~\ref{fig:stim} presents direct results from Suites~B ($5.25\times 10^6$ shots, $p_{\mathrm{core}} = 0.75$), C ($1.20\times 10^6$ shots, $p_{\mathrm{peak}} = 0.50$, $r_b = 1.5\,a_q$), and D ($3.84\times 10^5$ shots across $120$ uniform random impact locations per $(d, r_b)$). Three concrete findings emerge:
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=\textwidth]{../figures/fig1_stim_burst_resilience.pdf}
+  \caption{Full-circuit \textsc{Stim} + \textsc{PyMatching} Monte Carlo results ($p_{\mathrm{bg}} = 10^{-3}$, $1.10\times 10^7$ total shots across Suites~A--D). \textbf{A:} Conditional spatial burst failure $P_{\mathrm{fail}\mid\mathrm{burst}}(d)$ under maximal $p_{\mathrm{core}}=0.75$ depolarization on data, ancillas, and readout ($50\mathrm{k}$ shots/pt) for center impacts (dashed Blind, solid Exact Erasure) overlaid with Suite~D spatially averaged uniform random die impacts ($r_b=3.0\,a_q$, $120$ random coordinates/pt, $48\mathrm{k}$ shots), showing $3.7\times\text{--}6.2\times$ boundary-clipping suppression. \textbf{B:} Full-circuit temporal quasiparticle tails ($r_b = 1.5\,a_q$, $p_{\mathrm{peak}} = 0.50$, $25\mathrm{k}$ shots/pt) from ideal $1.1\,\mu\mathrm{s}$ traps to measured $20\,\mu\mathrm{s}$ Ta/Al recombination ($\tau_{\mathrm{qp}}=18$ cycles~\cite{Li2025NatComm}) and $33\,\mu\mathrm{s}$ tails, showing Exact ($21\times\text{--}42\times$) and Non-Oracle $+1\,a_q$ Halo ($3.1\times\text{--}5.8\times$) gains.}
+  \label{fig:stim}
+\end{figure*}
+
+\begin{itemize}
+  \item \textbf{Full-circuit spatial percolation and exact erasure gain:} For a Sycamore-scale burst ($r_b = 3.0\,a_q$, hitting $29$ data + $32$ ancilla $= 61$ physical qubits), both decoders saturate at $P_{\mathrm{fail}} = 0.500$ through $d = 7$ (where $2r_b + 1 = 7$ spans the patch). Once $d \ge 2r_b + 3 = 9$, Exact Burst-Aware MWPM slashes failure from $0.0799 \to 0.0093$ ($8.6\times$ gain at $d=9$) and $0.0048 \to 0.0004$ ($11.5\times$ at $d=11$; up to $200\times$ at $r_b=2.0, d=11$), saving $\Delta d \approx 2\text{--}4$ in code distance.
+  \item \textbf{Random impact averaging vs.\ center worst-case (Suite D):} Uniformly sampling $120$ impact centers across the full 2D chip (including corners and edges) reduces conditional failure by $3.7\times\text{--}6.2\times$ relative to center hits at $r_b = 3.0\,a_q$: e.g., at $d=7$, Blind failure drops from $0.4994 \to 0.0953$ ($5.2\times$, with Exact Aware at $0.0198$), and at $d=9$ from $0.0799 \to 0.0128$ ($6.2\times$, Exact Aware at $0.0014$, a $9.1\times$ decoder gain). Boundary clipping loses part of the burst footprint off-chip, confirming that center-patch bursts provide a conservative upper bound.
+  \item \textbf{Non-oracle hard-padded halo crossover (Suites B--D):} Crucially, applying a crude hard zero-weight erasure prior ($p = 0.75$) across a $+1.0\,a_q$ over-padded uncertainty halo ($r_{\mathrm{dec}} = r_b + 1.0\,a_q$) \emph{degrades} decoding on short single-round bursts ($0.4\times\text{--}0.8\times$ relative to Burst-Blind in Suite~D; e.g., $0.0185$ vs.\ $0.0128$ at $r_b=3.0, d=9$) because discarding clean perimeter qubits shrinks remaining code distance from $d - 2r_b$ to $d - 2(r_b + 1)$. By contrast, on realistic multi-round Ta/Al quasiparticle tails ($\tau_{\mathrm{qp}} = 18\text{--}30$ cycles, $20\text{--}33\,\mu\mathrm{s}$~\cite{Li2025NatComm}, Suite~C), temporal reweighting dominates and even the $+1\,a_q$ over-padded halo delivers a $3.1\times\text{--}5.8\times$ net gain at $d=9\text{--}11$ (e.g., $\tau=18, d=11$: Blind $0.0096$, Halo $0.0029$, Exact $0.0004$, $24\times$ gain). Real-time decoders must therefore pair temporal burst-tail reweighting with either sub-lattice syndrome-centroid localization ($\delta r \lesssim 0.5\,a_q$) or soft perimeter priors ($p_{\mathrm{halo}} \ll 0.5$).
+\end{itemize}
+
+\section{Monolithic Floors vs.\ Quantum Singleton-Compliant $[[N,N-2,2]]$ Erasure Clusters}
+\label{sec:floors}
+
+Rare high-energy impacts that defeat local phonon trapping induce chip-spanning errors ($P_{\mathrm{fail}\mid\mathrm{cat}} \approx 0.5$) at areal rate $\Gamma_{\mathrm{chip}}(d) = f_{\mathrm{hw}}(\Phi_{\mathrm{CR,pen}} + \Phi_\gamma^{\mathrm{act}})(2d^2 a_q^2)$ ($a_q = 1.0\,\mathrm{mm}$), imposing a monolithic per-tile error floor:
+\begin{equation}
+  \varepsilon_L^{\mathrm{mono}}(d) = A_0\,\Lambda^{-(d+1)/2} + \frac{1}{2}\,\Gamma_{\mathrm{chip}}(d)\,t_{\mathrm{cyc}}.
+  \label{eq:mono_floor}
+\end{equation}
+By the \textbf{Quantum Singleton Bound} (a direct consequence of no-cloning), correcting $t_e = 1$ complete chip erasure requires outer erasure code distance $d_e \ge 2$ and hence $N - k \ge 2(d_e - 1) = 2$; a 2-chip code ($N=2$) can encode $k=0$ logical patches. Following Xu \emph{et al.}~\cite{Xu2022}, the minimal physically valid distributed erasure architecture is the \textbf{four-chip $[[4, 2, 2]]$ cluster} encoding $k=2$ logical surface-code patches across $N=4$ physically isolated substrate chips (area/power overhead $m_{\mathrm{mod}} = N/k = 2.0\times$), with high-rate factory generalization \textbf{$[[13, 11, 2]]$} ($m_{\mathrm{mod}} = 13/11 = 1.182\times$).
+
+An uncorrectable cluster failure occurs whenever any of the $\binom{N}{2}$ unordered chip pairs suffer independent impacts within the vulnerability recovery window $\tau_{\mathrm{rec}}(d) = \max(\tau_{\mathrm{qp}},\, d\,t_{\mathrm{cyc}})$ (with $\tau_{\mathrm{qp}} = 25\,\mu\mathrm{s}$ from Li \emph{et al.}~\cite{Li2025NatComm}, capturing both quasiparticle clearing and $d$-cycle fault-tolerant chip re-encoding). Each unordered pair has ordered coincidence rate $2\,\Gamma_{\mathrm{chip}}^2\,\tau_{\mathrm{rec}}$; with $P_{\mathrm{fail}\mid 2} = 0.5$ and amortizing across $k = N-2$ encoded logical tiles, the exact per-tile burst error rate per cycle is
+\begin{equation}
+  \varepsilon_L^{[[N,N-2,2]]}(d) = A_0\,\Lambda^{-(d+1)/2} + \frac{N(N-1)}{2(N-2)}\,\Gamma_{\mathrm{chip}}(d)^2\,\tau_{\mathrm{rec}}(d)\,t_{\mathrm{cyc}},
+  \label{eq:dist_floor}
+\end{equation}
+yielding combinatorial pair-coincidence factor $3.0$ for $[[4,2,2]]$ (six chip-pair channels per cluster) and $7.09$ for $[[13,11,2]]$ ($78$ channels). Inter-chip microwave or photonic Bell-pair links required for transversal parity checks introduce a seam fidelity requirement ($p_{\mathrm{seam}} \lesssim 10^{-2}$~\cite{Xu2022}), assumed satisfied within the hardware budget below.
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=0.95\textwidth]{../figures/fig2_radiation_error_floor.pdf}
+  \caption{Per-tile logical error rate per cycle $\varepsilon_L^{\mathrm{tile}}(d)$ ($p_{\mathrm{phys}}=10^{-3}$, weighted $\Lambda = 12.83 \pm 1.75$). Solid curves show monolithic Willow-calibrated floors (Eq.~\ref{eq:mono_floor}) under uniform $10\,\mathrm{cm}$ Pb / $5\,\mathrm{cm}$ Cu cryostat shielding; dotted purple shows unshielded KREEP contrast ($385\times$ higher). Dashed/dash-dot curves show Singleton-compliant $[[4,2,2]]$ four-chip erasure clusters (Eq.~\ref{eq:dist_floor}): unshielded surface labs still saturate near $10^{-13}$/cycle ($5.30\times 10^9$ $T$-gates), Pb-shielded surface labs hit the sea-level muon wall ($1.00\times 10^{11}$ $T$-gates), while deep-shielded LNGS/Ocean reach $<10^{-20}$/cycle.}
+  \label{fig:floor}
+\end{figure*}
+
+As shown in Fig.~\ref{fig:floor}, Eq.~\eqref{eq:mono_floor} reproduces Willow's $\sim 10^{-10}$/cycle surface floor~\cite{Willow2025} and shows that monolithic processors fail to reach utility scale ($10^{10}$ $T$-gates, requiring $\varepsilon_L^{\mathrm{tile}} \lesssim 5\times 10^{-15}$/cycle at $K_{\mathrm{active}}=21$) even at $4\,\mathrm{km}$ ocean depth ($4.71\times 10^7$ $T$-gates) because of the shared $10^{-5}\,\mathrm{cm}^{-2}\mathrm{s}^{-1}$ internal cryostat/PCB floor. Pairing deep overburden with $[[4,2,2]]$ encoding pushes $\varepsilon_L^{\mathrm{tile}}$ below $10^{-20}$/cycle.
+
+\section{Self-Consistent Multi-Stage Cryostat Model}
+\label{sec:cryostat}
+
+We model a five-stage cryostat with temperatures $T_s \in \{50,\, 4.0,\, 0.88,\, 0.10,\, 0.020\}\,\mathrm{K}$ (corresponding to the $50\,\mathrm{K}$, $4\,\mathrm{K}$, Still, Cold Plate, and Mixing Chamber stages~\cite{Krinner2019}) rejecting heat into ambient sink $T_{\mathrm{env}}$. Applying a rigorous \textbf{control-volume First Law} around the cryostat separates passive heat leaks from active electrical dissipation:
+\begin{equation}
+  P_{1q}(T_{\mathrm{env}}) = \sum_{s:\,T_s < T_{\mathrm{env}}} \left[\dot{Q}_{\mathrm{pass},s}\,w_s + \dot{Q}_{\mathrm{act},s}\,(1 + w_s)\right] + P_{\mathrm{amb,ctrl}} + P_{\mathrm{Land}}, \qquad w_s = \frac{T_{\mathrm{env}} - T_s}{\eta_C(T_{\mathrm{env}})\,T_s}.
+  \label{eq:cryo}
+\end{equation}
+Passive conduction $\dot{Q}_{\mathrm{pass},s}$ pulled \emph{out} of the ambient bath $T_{\mathrm{env}}$ adds net heat equal only to refrigerator work $\dot{Q}_{\mathrm{pass},s} w_s$, whereas active electrical power $\dot{Q}_{\mathrm{act},s}$ dissipated \emph{inside} stage $T_s$ (e.g., $4\,\mathrm{K}$ Cryo-CMOS, SFQ logic, HEMTs, RF attenuation) adds $\dot{Q}_{\mathrm{act},s}(1+w_s)$ to the ambient sink. Conductive coaxial leaks scale strictly with the NIST 304 stainless-steel integral $\int_{T_{\mathrm{low}}}^{T_{\mathrm{high}}}\kappa_{\mathrm{SS304}}(T)\,dT$~\cite{Marquardt2000NIST}, and any stage with $T_s \ge T_{\mathrm{env}}$ is passively bypassed.
+
+To eliminate thermodynamic and mechanical contradictions in cryogenic environments, we explicitly account for both \textbf{controller placement} and \textbf{cryocooler mechanics} across five architectural tiers:
+\begin{itemize}
+  \item \textbf{Cryocooler efficiency $\eta_C(T_{\mathrm{env}})$:} For warm terrestrial/subterranean sinks ($T_{\mathrm{env}} \ge 50\,\mathrm{K}$), large-scale industrial pulse-tube + dilution refrigerators achieve $\eta_C^{\mathrm{DR}} = 0.20$~\cite{FellousAsiani2023}. Below $50\,\mathrm{K}$ (lunar PSR, space DRO), mechanical room-temperature rotary compressors cannot operate directly in vacuum; space-qualified sorption/ADR coolers operate at realistic $\eta_C^{\mathrm{ADR}} = 0.05$.
+  \item \textbf{Tier A (\texttt{A\_coax085}) \& Tier B-Coax (\texttt{B\_coax047\_RT}):} Standard $0.085''$ ($15\,\mathrm{mW/q}$ RT control, $0.625\,\mathrm{mW/q}$ $4\,\mathrm{K}$ HEMT~\cite{Krinner2019}) and scaled $0.047''$ coax ($0.306\times$ passive load, $1\,\mathrm{mW/q}$ RT control, $1\,\mu\mathrm{W/q}$ $4\,\mathrm{K}$ paramp~\cite{FellousAsiani2023}). Whenever $T_{\mathrm{env}} < 250\,\mathrm{K}$, the $295\,\mathrm{K}\to T_{\mathrm{env}}$ coax leak from the warm control bay ($31\,\mathrm{mW/q}$ for $0.047''$) is charged honestly to $P_{\mathrm{amb,ctrl}}$.
+  \item \textbf{Tier B-Cryo (\texttt{B\_cryocmos\_4K}):} $4\,\mathrm{K}$ Cryo-CMOS controller ($1.0\,\mathrm{mW/q}$ dissipated \emph{at $4\,\mathrm{K}$}~\cite{Bardin2019JSSC}, plus $50\,\mu\mathrm{W/q}$ RF atten and $1\,\mu\mathrm{W/q}$ paramp) with $100{:}1$ multiplexed digital feed above $4\,\mathrm{K}$ and $0.047''$ coax below $4\,\mathrm{K}$ (eliminating the warm electronics bay completely).
+  \item \textbf{Tier B-SFQ (\texttt{B\_sfq\_4K}):} Future $4\,\mathrm{K}$ superconducting SFQ digital control ($10\,\mu\mathrm{W/q}$ logic + $10\,\mu\mathrm{W/q}$ bias/drive + $1\,\mu\mathrm{W/q}$ paramp at $4\,\mathrm{K}$~\cite{McDermott2018QST}), optical fiber multiplexed feed above $4\,\mathrm{K}$, and superconducting NbTi micro-striplines below $4\,\mathrm{K}$.
+  \item \textbf{Tier C (\texttt{C\_dec10}, \texttt{C\_rev}):} Fundamental zero-wiring Carnot--Landauer limits $P_{\mathrm{Land}} = (1+c_{\mathrm{dec}})k_B T_{\mathrm{env}}\ln 2/(\eta_C t_{\mathrm{cyc}})$ evaluated uniformly with $(c_{\mathrm{dec}}=10, \eta_C=0.20)$ and ideal reversible $(c_{\mathrm{dec}}=0, \eta_C=1.0)$.
+\end{itemize}
+
+\begin{table*}[t]
+\centering
+\caption{Thermodynamically self-consistent net heat rejected per physical qubit $P_{1q}(T_{\mathrm{env}})$ [$\mathrm{mW/q}$] across ambient sink temperatures ($t_{\mathrm{cyc}} = 1.1\,\mu\mathrm{s}$). Switching from industrial DR ($\eta_C=0.20$ at $\ge 50\,\mathrm{K}$) to space ADR ($\eta_C=0.05$ below $50\,\mathrm{K}$) exposes the $4\,\mathrm{K}$ Cryo-CMOS Carnot trap ($87.6\,\mathrm{mW/q}$ at $20\,\mathrm{K}$) vs.\ the $4\,\mathrm{K}$ SFQ breakthrough ($2.48\,\mathrm{mW/q}$).}
+\label{tab:cryo}
+\setlength{\tabcolsep}{3.5pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}ccccccccc@{}}
+\toprule
+$T_{\mathrm{env}}$ [K] & $\eta_C$ & Tier A [mW/q] & B-Coax [mW/q] & B-Cryo $4\,\mathrm{K}$ [mW/q] & B-SFQ $4\,\mathrm{K}$ [mW/q] & Tier C10 [W/q] & $\sigma\epsilon T^4/P_{\mathrm{Cryo}}$ [q/$\mathrm{m}^2$] & $\sigma\epsilon T^4/P_{\mathrm{SFQ}}$ [q/$\mathrm{m}^2$] \\
+\midrule
+$300.0$ & $0.20$ & $3757.5$ & $1070.3$ & $432.6$ & $14.10$ & $1.44\times 10^{-13}$ & $955.6$ & $29{,}316$ \\
+$275.0$ & $0.20$ & $3098.9$ & $875.3$ & $392.7$ & $12.57$ & $1.32\times 10^{-13}$ & $743.2$ & $23{,}216$ \\
+$250.0$ & $0.20$ & $2519.4$ & $704.4$ & $353.7$ & $11.12$ & $1.20\times 10^{-13}$ & $563.7$ & $17{,}924$ \\
+$50.0$  & $0.20$ & $295.6$ & $75.0$ & $64.2$ & $1.84$ & $2.39\times 10^{-14}$ & $4.97$ & $173.8$ \\
+$30.0$  & $0.05$ & $334.8$ & $72.3$ & $142.0$ & $3.99$ & $1.44\times 10^{-14}$ & $0.29$ & $10.35$ \\
+$20.0$  & $0.05$ & $218.3$ & $46.8$ & $87.6$ & $2.48$ & $9.57\times 10^{-15}$ & $0.09$ & $3.29$ \\
+$18.1$  & $0.05$ & $202.7$ & $43.9$ & $77.3$ & $2.20$ & $8.66\times 10^{-15}$ & $0.07$ & $2.49$ \\
+\bottomrule
+\end{tabular}}
+\end{table*}
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=\textwidth]{../figures/fig3_multistage_cryostat_budget.pdf}
+  \caption{First- and Second-Law multi-stage cryostat and control power physics. \textbf{A:} Net heat rejected per physical qubit vs.\ ambient sink $T_{\mathrm{env}}$, showing the $50\,\mathrm{K}$ industrial DR ($\eta_C=0.20$) $\to$ space ADR ($\eta_C=0.05$) transition. Charging the honest Carnot multiplier on $1\,\mathrm{mW/q}$ $4\,\mathrm{K}$ Cryo-CMOS leaves $87.6\,\mathrm{mW/q}$ at $20\,\mathrm{K}$ (only $4.9\times$ below $300\,\mathrm{K}$), whereas $10\,\mu\mathrm{W/q}$ $4\,\mathrm{K}$ SFQ drops to $2.48\,\mathrm{mW/q}$. \textbf{B:} Continuous physical qubit density per $\mathrm{m}^2$ of passive vacuum radiator ($\epsilon=0.90$): even under $4\,\mathrm{K}$ SFQ, the Stefan--Boltzmann $T^4$ wall crushes density from $2.9\times 10^4\,\mathrm{q/m}^2$ ($300\,\mathrm{K}$) to $2.49\,\mathrm{q/m}^2$ ($18.1\,\mathrm{K}$, only $4$ qubits on a $10\,\mathrm{mW}$ plate).}
+  \label{fig:cryo}
+\end{figure*}
+
+Table~\ref{tab:cryo} and Fig.~\ref{fig:cryo} expose two sharp cryogenic engineering laws:
+\begin{enumerate}
+  \item \textbf{The $4\,\mathrm{K}$ Cryo-CMOS Carnot trap:} At $300\,\mathrm{K}$ ($\eta_C=0.20$), moving control to $4\,\mathrm{K}$ Cryo-CMOS cuts per-qubit wall power $2.5\times$ relative to $0.047''$ coax ($1070 \to 432.6\,\mathrm{mW/q}$) by removing the $50\,\mathrm{K}$ coax bundle while paying $371\times$ on $1\,\mathrm{mW/q}$ at $4\,\mathrm{K}$. In a $20\,\mathrm{K}$ lunar PSR under space ADR ($\eta_C=0.05$), however, that same $1\,\mathrm{mW/q}$ at $4\,\mathrm{K}$ is multiplied by $1 + (20-4)/(4\times 0.05) = 81\times$, leaving $87.6\,\mathrm{mW/q}$---only a $4.9\times$ reduction, and actually \emph{higher} than a thermally anchored warm-bay $0.047''$ coax bundle ($46.8\,\mathrm{mW/q}$ in Table~\ref{tab:cryo}, where downhill $295\to 20\,\mathrm{K}$ conduction incurs a $1\times$ direct load rather than an $81\times$ uphill Carnot penalty)! Thus $4\,\mathrm{K}$ cryogenic control only outperforms coaxial wiring in $<50\,\mathrm{K}$ space sinks once active dissipation drops to $\le 10\,\mu\mathrm{W/q}$ $4\,\mathrm{K}$ SFQ / optical control ($2.48\,\mathrm{mW/q}$ at $20\,\mathrm{K}$, a $174\times$ reduction below $300\,\mathrm{K}$ Cryo-CMOS).
+  \item \textbf{The $T^4$ vacuum radiative wall:} Because passive radiation scales as $\sigma_{\mathrm{SB}}\epsilon T_{\mathrm{env}}^4$ ($8.4\times 10^4\times$ lower at $18.1\,\mathrm{K}$ than at $300\,\mathrm{K}$), sustainable continuous qubit density per $\mathrm{m}^2$ collapses $1.18\times 10^4\times$ even under $4\,\mathrm{K}$ SFQ---from $29{,}316\,\mathrm{q/m}^2$ ($300\,\mathrm{K}$) to $2.49\,\mathrm{q/m}^2$ ($18.1\,\mathrm{K}$), permitting at most $4$ continuous physical qubits on a $10\,\mathrm{mW}$ ($1.83\,\mathrm{m}^2$) passive lunar PSR plate (and $0$ qubits under $4\,\mathrm{K}$ Cryo-CMOS).
+\end{enumerate}
+
+\section{Coupled Full-Stack Continuous Embodied FTQC Bounds}
+\label{sec:coupled}
+
+We anchor non-Clifford distillation overhead to Litinski~\cite{Litinski2019} (Table~1: $2\times 39.8\times 49^3 = 9.365\times 10^6$ vs.\ reported $9.37\times 10^6$ physical qubit-cycles per $T$-gate, $<0.05\%$ agreement). A compact 15-to-1 factory occupies $K_{\mathrm{fac}} = 11$ surface-code tiles ($22\,d^2$ physical qubits) cycling over $t_{\mathrm{fac}}(d) = (63.0/22)\,d = 2.864\,d$ rounds per distilled $T$-gate. Any useful algorithm simultaneously keeps an active logical data and lattice-surgery routing register of $K_{\mathrm{data}}$ tiles alive; we adopt $K_{\mathrm{data}} = 10$ ($K_{\mathrm{active}} = K_{\mathrm{fac}} + K_{\mathrm{data}} = 21$ active logical tiles) as our minimal baseline and test $K_{\mathrm{data}} = 100$ ($K_{\mathrm{active}} = 111$) as a utility-scale sensitivity check.
+
+At distance $d$, a continuous superconducting processor requires $N_{\min}(d) = 2 m_{\mathrm{mod}} K_{\mathrm{active}} d^2$ simultaneous physical qubits and steady-state power $P_{\min}^{\mathrm{cont}}(d) = N_{\min}(d)\,P_{1q}(T_{\mathrm{env}})$. Enforcing the \textbf{hard continuous-operation thermal cutoff} $P_{\min}^{\mathrm{cont}}(d) \le P_{\mathrm{env}}$ over odd distances $\mathcal{D}_{\mathrm{feas}}$ (forbidding unphysical macroscopic duty-cycling across $\sim 100\,\mu\mathrm{s}$ transmon coherence), the maximum continuous $T$-gate ceiling over $\tau = 1\,\mathrm{yr}$ with failure budget $\epsilon_{\mathrm{tot}} = 10^{-2}$ is
+\begin{equation}
+  \mathcal{C}_T^{\mathrm{cont}} = \max_{d \in \mathcal{D}_{\mathrm{feas}}} \min\!\left(\frac{\min(P_{\mathrm{env}}\tau,\, Mc^2)}{2.864\,d\,P_{\min}^{\mathrm{cont}}(d)\,t_{\mathrm{cyc}}},\; \frac{\epsilon_{\mathrm{tot}}}{2.864\,d\,K_{\mathrm{active}}\,\varepsilon_L^{\mathrm{tile}}(d)}\right),
+  \label{eq:coupled}
+\end{equation}
+with $\mathcal{C}_T^{\mathrm{cont}} = 0$ (thermally infeasible) whenever $\mathcal{D}_{\mathrm{feas}} = \emptyset$ or the maximum fails to sustain $\ge 1$ reliable $T$-gate. Here $M = 10^3\,\mathrm{kg}$ serves strictly as the compact reference mass for the abstract Lloyd benchmark ($2Mc^2\tau/(\pi\hbar) = 1.712\times 10^{61}$ ops/yr, with $P_{\mathrm{env}}\tau \ll Mc^2$ across all sites); in high-power convective environments ($1\,\mathrm{MW}$ LNGS, $100\,\mathrm{MW}$ Deep Ocean), $\mathcal{C}_T^{\mathrm{cont}}$ represents \textbf{facility-scale parallel multi-factory throughput} across $n_{\mathrm{par}} = \lfloor P_{\mathrm{env}}/P_{\min}^{\mathrm{cont}}(d_{\mathrm{opt}})\rfloor$ concurrent modules (e.g., $n_{\mathrm{par}} \approx 30$ at LNGS and $2{,}475$ at Deep Ocean under $4\,\mathrm{K}$ Cryo-CMOS, whereas a single serial factory thread delivers $(2.864\,d\,t_{\mathrm{cyc}})^{-1}\tau \approx 2.9\times 10^{11}$ $T$-gates/yr at $d=35$). Classical 2D surface-code decoding under independent $X/Z$ noise admits exact polynomial-time $O(n^2)$ maximum-likelihood decoding~\cite{Bravyi2014} (whereas $\#\mathrm{P}$-completeness~\cite{Iyer2015} governs general non-planar codes, and classical space compression~\cite{Williams2025STOC} leaves quantum width invariant), ensuring our ceilings reflect strictly physical thermodynamics and radiation.
+
+\begin{table*}[t]
+\centering
+\caption{Continuous $1\,\mathrm{yr}$ embodied non-Clifford $T$-gate ceilings $\mathcal{C}_T^{\mathrm{cont}}$ ($K_{\mathrm{active}}=21$, $p_{\mathrm{phys}}=10^{-3}$, $\Lambda=12.83\pm 1.75$, compared against the $M=10^3\,\mathrm{kg}$ abstract Lloyd benchmark) enforcing the hard continuous thermal cutoff. ``Mono (SFQ $4\,\mathrm{K}$)'' equals ``Mono (Cryo $4\,\mathrm{K}$)'' on all four terrestrial sites while exposing the radiation floor on lunar/orbital sites; ``INFEAS ($0$)'' denotes thermal infeasibility ($P_{\min}^{\mathrm{cont}} > P_{\mathrm{env}}$), with $N_{\max} = \lfloor P_{\mathrm{env}}/P_{1q}\rfloor$.}
+\label{tab:coupled}
+\setlength{\tabcolsep}{3.0pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+\textbf{Environment} & \textbf{Mono (SFQ $4\,\mathrm{K}$)} ($d$) & \textbf{$[[4,2,2]]$ Cryo $4\,\mathrm{K}$} ($d$) & \textbf{$[[4,2,2]]$ SFQ $4\,\mathrm{K}$} ($d$) & \textbf{$[[4,2,2]]$ Tier C10} ($d$) & $N_{\max}$ (Cryo / SFQ) & $\log_{10}$ below Lloyd (Cryo/SFQ/C10) \\
+\midrule
+1. Deep Ocean $4\,\mathrm{km}$ ($100\,\mathrm{MW}, 275\,\mathrm{K}$) & $4.71\times 10^7$ ($21$) & $\mathbf{7.08\times 10^{14}}$ ($35$) & $\mathbf{1.87\times 10^{16}}$ ($37$) & $4.01\times 10^{16}$ ($39$) & $2.55\times 10^8$ / $7.96\times 10^9$ & $46.4$ / $45.0$ / $44.6$ \\
+2. Underground LNGS ($1\,\mathrm{MW}, 285\,\mathrm{K}$) & $4.71\times 10^7$ ($21$) & $\mathbf{9.80\times 10^{12}}$ ($31$) & $\mathbf{2.52\times 10^{14}}$ ($33$) & $4.00\times 10^{16}$ ($39$) & $2.45\times 10^6$ / $7.59\times 10^7$ & $48.2$ / $46.8$ / $44.6$ \\
+3. East Antarctica ($32\,\mathrm{kW}, 263\,\mathrm{K}$) & $4.66\times 10^7$ ($21$) & $\mathbf{4.19\times 10^{11}}$ ($29$) & $\mathbf{1.08\times 10^{13}}$ ($31$) & $3.90\times 10^{16}$ ($39$) & $8.56\times 10^4$ / $2.69\times 10^6$ & $49.6$ / $48.2$ / $44.6$ \\
+4. Surface Lab ($10\,\mathrm{MW}, 300\,\mathrm{K}$) & $1.49\times 10^4$ ($15$) & $\mathbf{5.30\times 10^{9}}$ ($25$) & $\mathbf{5.30\times 10^{9}}$ ($25$) & $5.30\times 10^{9}$ ($25$) & $2.31\times 10^7$ / $7.09\times 10^8$ & $51.5$ / $51.5$ / $51.5$ \\
+5. Lunar PSR Diviner ($113\,\mathrm{W}, 20\,\mathrm{K}$) & $5.37\times 10^4$ ($15$) & \textsc{infeas} ($0$) & $\mathbf{2.86\times 10^{9}}$ ($23$) & $7.62\times 10^{10}$ ($27$) & $1{,}285$ / $4.54\times 10^4$ & --- / $51.8$ / $50.4$ \\
+6. Lunar Lava Tube ($360\,\mathrm{W}, 250\,\mathrm{K}$) & $1.15\times 10^6$ ($19$) & \textsc{infeas} ($0$) & $\mathbf{2.13\times 10^{7}}$ ($19$) & $2.58\times 10^{13}$ ($33$) & $1{,}017$ / $3.24\times 10^4$ & --- / $53.9$ / $47.8$ \\
+7. Space L4/L5 DRO ($100\,\mathrm{W}, 30\,\mathrm{K}$) & $5.89\times 10^2$ ($13$) & \textsc{infeas} ($0$) & $\mathbf{1.74\times 10^{6}}$ ($17$) & $9.44\times 10^{6}$ ($21$) & $704$ / $2.51\times 10^4$ & --- / $55.0$ / $54.3$ \\
+8. Lunar PSR Passive ($10\,\mathrm{mW}, 18.1\,\mathrm{K}$) & \textsc{infeas} ($0$) & \textsc{infeas} ($0$) & \textsc{infeas} ($0$) & $7.62\times 10^{10}$ ($27$) & $0$ / $4$ & --- / --- / $50.4$ \\
+\bottomrule
+\end{tabular}}
+\end{table*}
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=0.97\textwidth]{../figures/fig4_embodied_ftqc_tiers.pdf}
+  \caption{Continuous $1\,\mathrm{yr}$ non-Clifford $T$-gate ceilings across eight environments and five tiers ($K_{\mathrm{active}}=21$, $[[4,2,2]]$ erasure, hard continuous thermal cutoff). Sites unable to power a continuous $[[4,2,2]]$ array report $0$ continuous $T$-gates explicitly. All radiation-coupled ceilings lie $44.6\text{--}55.0$ orders below the abstract Lloyd reference ($10^{61.2}$ ops/yr).}
+  \label{fig:tiers}
+\end{figure*}
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=0.96\textwidth]{../figures/fig5_shielding_vs_cooling_pareto.pdf}
+  \caption{Unified radiation-shielding vs.\ cryogenic-control Pareto landscape for continuous $[[4,2,2]]$ FTQC ($K_{\mathrm{active}}=21$, uniform Pb/Cu shielding). Filled markers show $4\,\mathrm{K}$ SFQ ($10\,\mu\mathrm{W/q}$); hollow markers show $4\,\mathrm{K}$ Cryo-CMOS ($1\,\mathrm{mW/q}$, space ADR $<50\,\mathrm{K}$). Deep-shielded convective sinks (Deep Ocean $4\,\mathrm{km}$ and LNGS) define the high-throughput optimum, $18.1\,\mathrm{K}$ passive PSR occupies the cryogenic archive corner (thermally infeasible even under SFQ), and $1\,\mathrm{AU}$ space suffers double jeopardy.}
+  \label{fig:pareto}
+\end{figure*}
+
+Table~\ref{tab:coupled} and Figs.~\ref{fig:tiers}--\ref{fig:pareto}, together with five systematic sensitivity checks, establish the complete full-stack resource hierarchy:
+\begin{enumerate}
+  \item \textbf{Unshielded surface radiation wall and local Pb/Cu ceiling:} Even with Singleton-compliant $[[4,2,2]]$ four-chip erasure encoding, unshielded surface labs are radiation-locked at $5.30\times 10^9$ $T$-gates ($d_{\mathrm{opt}}=25$) across \emph{all six tiers} from $0.085''$ coax to ideal Carnot--Landauer \texttt{C\_rev}---just below the $10^{10}$ utility-scale benchmark. Adding a $10\,\mathrm{cm}$ Pb/Cu cryostat shield raises surface $[[4,2,2]]$ throughput $18.9\times$ to $1.00\times 10^{11}$ $T$-gates ($d=27$) before hitting the irreducible sea-level cosmic muon wall.
+  \item \textbf{Deep-shielded convective optimum and $[[13,11,2]]$ code-rate trade-off:} Pairing $4\,\mathrm{km}$ abyssal ocean cooling ($100\,\mathrm{MW}$) or $3.8\,\mathrm{km.w.e.}$ LNGS cooling ($1\,\mathrm{MW}$) with $[[4,2,2]]$ encoding elevates continuous $4\,\mathrm{K}$ Cryo-CMOS throughput to $7.08\times 10^{14}$ and $9.80\times 10^{12}$ $T$-gates/yr ($1.34\times 10^5\times$ and $1{,}850\times$ above unshielded surface labs), and $1.87\times 10^{16}$ and $2.52\times 10^{14}$ under $4\,\mathrm{K}$ SFQ. Switching to the higher-rate $[[13,11,2]]$ factory code ($m_{\mathrm{mod}}=1.182$) boosts energy-limited deep sites by $1.69\times$ ($1.20\times 10^{15}$ in Deep Ocean; $1.66\times 10^{13}$ at LNGS), but \emph{reduces} radiation-capped surface labs by $2.15\times$ ($2.46\times 10^9$) due to its $2.36\times$ larger pair-coincidence factor. Expanding the active register to utility scale ($K_{\mathrm{active}}=111$) smoothly scales Deep Ocean ($1.34\times 10^{14}$) and LNGS ($1.85\times 10^{12}$) while collapsing power-limited East Antarctica ($32\,\mathrm{kW}$) to $2.79\times 10^3$ ($d_{\max}=13$). Finally, an ultra-radiopure dark-matter-grade cryostat ($\Phi_{\gamma,\mathrm{int}}=10^{-7}$) cleanly separates monolithic $4\,\mathrm{km}$ Ocean ($2.95\times 10^9$) $>$ $3.8\,\mathrm{km}$ LNGS ($2.54\times 10^9$) $>$ $2\,\mathrm{km}$ Antarctica ($1.28\times 10^9$).
+  \item \textbf{Cryo-CMOS vs.\ SFQ phase transition on the Moon and in Space:} Enforcing the hard continuous thermal cutoff exposes a stark architectural threshold. Under $1\,\mathrm{mW/q}$ $4\,\mathrm{K}$ Cryo-CMOS and $\eta_C^{\mathrm{ADR}}=0.05$, continuous $[[4,2,2]]$ FTQC is thermally infeasible ($0$ $T$-gates) across \emph{all} lunar and orbital sites ($N_{\max} = 0\text{--}1{,}285$ qubits). Transitioning to $10\,\mu\mathrm{W/q}$ $4\,\mathrm{K}$ SFQ unlocks continuous $[[4,2,2]]$ FTQC in the $20\,\mathrm{K}$, $112.6\,\mathrm{W}$ Diviner-capped lunar PSR ($2.86\times 10^9$ $T$-gates/yr at $d=23$)---which still outperforms the $3.2\times$-higher-power Pb-shielded $250\,\mathrm{K}$ lava tube ($2.13\times 10^7$ $T$-gates/yr at $d=19$, thermally capped in $d$) by $134\times$! Meanwhile, unshielded $1\,\mathrm{AU}$ space DRO suffers double jeopardy ($1.74\times 10^6$ $T$-gates under SFQ; $589$ monolithically), and the $10\,\mathrm{mW}$, $18.1\,\mathrm{K}$ passive PSR plate remains thermally infeasible even under $4\,\mathrm{K}$ SFQ ($N_{\max} = 4$ qubits), confirming its physical niche as a deep-time cryogenic solid-state archive (where thermally activated defect diffusion is suppressed by $\exp[(E_a/k_B)(T_{\mathrm{cold}}^{-1} - T_{\mathrm{warm}}^{-1})] \approx 3.7\times 10^{91}$ between $300\,\mathrm{K}$ and $18.1\,\mathrm{K}$ for a representative $E_a = 0.35\,\mathrm{eV}$ barrier) rather than an active superconducting processor.
+  \item \textbf{Higher gate-error sensitivity ($p_{\mathrm{phys}} = 1.5\times 10^{-3}$):} Lowering $\Lambda$ from $12.83 \to 7.53$ increases optimal distances by $\Delta d = 6\text{--}8$ ($d_{\mathrm{opt}}=43$ in Deep Ocean, $37$ at LNGS), modestly reducing Deep Ocean ($3.82\times 10^{14}$) and LNGS ($5.29\times 10^{12}$) by $\sim 1.85\times$ while preserving every qualitative phase boundary.
+\end{enumerate}
+
+\section{Discussion and Limitations}
+\label{sec:discussion}
+
+Our coupled framework translates directly into quantitative hardware-architecture priorities. First, burst-aware erasure-reweighted MWPM must be co-designed with fast real-time localization: our Suite~B--D simulations demonstrate that while exact erasure reweighting achieves $8.6\times\text{--}200\times$ gains, naively assigning hard zero-weight priors over a $+1\,a_q$ padded halo harms short-burst decoding by eroding perimeter distance, whereas temporal burst-tail reweighting still delivers $3.1\times\text{--}5.8\times$ gains on $20\text{--}33\,\mu\mathrm{s}$ Ta/Al tails even with $\pm 1\,a_q$ spatial error. Second, for algorithms exceeding $\sim 10^{11}$ $T$-gates, combining Singleton-compliant multi-chip erasure encoding ($[[4,2,2]]$ or $[[13,11,2]]$) with shallow-to-deep underground siting and radiopure cryostat engineering yields orders-of-magnitude greater reliability headroom than room-temperature wiring optimization alone. Third, spaceborne or lunar-PSR superconducting FTQC requires not merely cold ambient sinks, but a fundamental transition from milliwatt $4\,\mathrm{K}$ Cryo-CMOS to microwatt $4\,\mathrm{K}$ SFQ/photonic control to overcome both the $\eta_C \approx 0.05$ space-ADR efficiency penalty and the $T_{\mathrm{env}}^4$ radiative wall.
+
+Several modeling idealizations define natural extensions. Our \textsc{Stim} circuits represent quasiparticle bursts via symmetric depolarizing and readout-flip channels rather than asymmetric $T_1$-biased amplitude damping and leakage into $|2\rangle$; incorporating leakage-removal gadgets (as demonstrated on Willow~\cite{Willow2025}) and soft-weighted perimeter halos ($p_{\mathrm{halo}} \ll 0.5$) will refine exact single-burst thresholds without altering the geometric percolation boundary or multi-chip Singleton scaling. Similarly, replacing 2D surface codes with constant-rate quantum LDPC codes could compress $K_{\mathrm{active}}$ spatial overhead, though non-planar stabilizer decoding introduces distinct burst-percolation geometry and classical decoder overhead~\cite{Iyer2015}. Extending our open-source simulator to qLDPC burst percolation and non-superconducting trapped-ion/neutral-atom thermal budgets (where room-temperature laser power replaces $20\,\mathrm{mK}$ dilution refrigeration) is an immediate avenue for future work.
+
+\section*{Acknowledgments and Reproducibility}
+All symbolic derivations, \textsc{Stim}/\textsc{PyMatching} Monte Carlo benchmarks, NIST cryogenic conductivity integrals, and manuscript figures were produced using automated Python scripts with assistance from AI coding/verification tooling; the author independently audited all physical models, literature citations, unit tests, and numerical conclusions and assumes full responsibility for all scientific claims. All MIT-licensed simulation scripts, raw JSON outputs, automated \texttt{pytest} suite ($7/7$ passing), and LaTeX source reproduce every table and figure deterministically via \texttt{uv run python src/stim\_burst\_sim.py}, \texttt{src/coupled\_ftqc\_bounds.py}, \texttt{src/generate\_figures.py}, and \texttt{uv run pytest}.
+
+{\small
+\bibliographystyle{unsrtnat}
+\bibliography{references}
+}
+
+\end{document}
