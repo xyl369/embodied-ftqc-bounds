@@ -1,9 +1,10 @@
-# Embodied FTQC Resource Bounds under Correlated Ionizing-Radiation Bursts and Multi-Stage Cryogenic Heat Leaks (Paper #1, v1.0.1)
+# Embodied FTQC Resource Bounds under Correlated Ionizing-Radiation Bursts and Multi-Stage Cryogenic Heat Leaks (`v1.0.1`)
 
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24734479.svg)](https://doi.org/10.5281/zenodo.24734479)
+[![Preprint PDF](https://img.shields.io/badge/Preprint-PDF_(13_pp.)-b31b1b.svg)](https://zenodo.org/records/24734479/files/Embodied_FTQC_Resource_Bounds_v1.0.1.pdf)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
-Standalone, zero-new-physics computational physics repository accompanying the `quant-ph` preprint ([Zenodo Preprint & Archive: `10.5281/zenodo.24734479`](https://doi.org/10.5281/zenodo.24734479); [GitHub Release `v1.0.1`](https://github.com/xyl369/embodied-ftqc-bounds/releases/tag/v1.0.1)):
+Standalone, zero-new-physics computational physics repository accompanying the `quant-ph` preprint ([Zenodo Preprint & Archive: `10.5281/zenodo.24734479`](https://doi.org/10.5281/zenodo.24734479) · [Direct PDF](https://zenodo.org/records/24734479/files/Embodied_FTQC_Resource_Bounds_v1.0.1.pdf) · [GitHub Release `v1.0.1`](https://github.com/xyl369/embodied-ftqc-bounds/releases/tag/v1.0.1)):
 
 > **Environmental and Thermodynamic Resource Bounds on Embodied Fault-Tolerant Quantum Computation under Correlated Ionizing-Radiation Bursts and Multi-Stage Cryogenic Heat Leaks**  
 > **Xiaoyi Li** (ORCID: [0009-0000-0482-2376](https://orcid.org/0009-0000-0482-2376))

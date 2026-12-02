@@ -1,7 +1,7 @@
 [project]
-name = "vmad-paper1-embodied-ftqc"
-version = "0.1.0"
-description = "Add your description here"
+name = "embodied-ftqc-bounds"
+version = "1.0.1"
+description = "Zero-new-physics Stim+PyMatching correlated-burst and multi-stage cryogenic resource bounds for superconducting FTQC"
 requires-python = ">=3.12"
 dependencies = [
     "matplotlib>=3.11.2",
