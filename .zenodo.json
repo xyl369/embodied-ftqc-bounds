@@ -1,11 +1,9 @@
 {
-  "title": "Environmental and Thermodynamic Resource Bounds on Embodied Fault-Tolerant Quantum Computation under Correlated Ionizing-Radiation Bursts and Multi-Stage Cryogenic Heat Leaks",
+  "title": "Radiopurity Lockout, Stabilizer-Valid Modular Erasure, and Dual-Envelope Cryogenic Phase Diagrams for Superconducting Fault-Tolerant Quantum Computation",
+  "version": "2.0.0",
   "upload_type": "publication",
   "publication_type": "preprint",
-  "version": "1.0.1",
-  "publication_date": "2026-12-01",
   "license": "MIT",
-  "access_right": "open",
   "creators": [
     {
       "name": "Li, Xiaoyi",
@@ -15,14 +13,10 @@
   ],
   "keywords": [
     "fault-tolerant quantum computation",
-    "surface code",
-    "correlated radiation bursts",
-    "Stim",
-    "PyMatching",
-    "cryogenic thermodynamics",
-    "quantum erasure code",
-    "Cryo-CMOS",
-    "single-flux-quantum"
-  ],
-  "description": "Reproducible zero-new-physics resource-bounding framework coupling 1.10e7-shot Google Stim + PyMatching full-circuit rotated surface-code simulations under correlated ionizing-radiation bursts directly to a First- and Second-Law five-stage cryogenic heat-budget model (Krinner 2019, Bardin 2019, McDermott 2018, Fellous-Asiani 2021/2023, NIST 304 SS) and Litinski (2019) magic-state distillation across K_active=21 logical tiles and eight uniformly Pb/Cu-shielded environments. Includes complete MIT-licensed simulation source code, raw Monte Carlo JSON datasets, automated 7/7 pytest verification suite, publication vector figures, and 13-page compiled preprint PDF."
+    "superconducting qubits",
+    "ionizing radiation",
+    "radiopurity",
+    "distributed quantum error correction",
+    "cryogenic thermodynamics"
+  ]
 }

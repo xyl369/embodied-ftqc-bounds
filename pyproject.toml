@@ -1,7 +1,7 @@
 [project]
 name = "embodied-ftqc-bounds"
-version = "1.0.1"
-description = "Zero-new-physics Stim+PyMatching correlated-burst and multi-stage cryogenic resource bounds for superconducting FTQC"
+version = "2.0.0"
+description = "Full-stack radiopurity lockout, stabilizer-valid modular erasure, and dual-envelope cryogenic phase diagrams for superconducting fault-tolerant quantum computation"
 requires-python = ">=3.12"
 dependencies = [
     "matplotlib>=3.11.2",
@@ -11,3 +11,6 @@ dependencies = [
     "scipy>=1.18.1",
     "stim>=1.16.0",
 ]
+
+[tool.pytest.ini_options]
+pythonpath = [".", "src"]
