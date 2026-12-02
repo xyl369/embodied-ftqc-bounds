@@ -1,7 +1,7 @@
 cff-version: 1.2.0
 message: "If you use this software or phase-diagram dataset, please cite it as below."
-title: "Radiopurity Lockout, Stabilizer-Valid Modular Erasure, and Dual-Envelope Cryogenic Phase Diagrams for Superconducting Fault-Tolerant Quantum Computation"
-version: "2.1.0"
+title: "Internal Background Limits, Modular Erasure Overhead, and Cryogenic Power Trade-offs in Superconducting Fault-Tolerant Quantum Computation"
+version: "2.2.0"
 date-released: "2026-12-02"
 license: "MIT"
 url: "https://github.com/xyl369/embodied-ftqc-bounds"

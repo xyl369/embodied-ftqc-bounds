@@ -116,8 +116,10 @@ def get_site_benchmarks() -> List[RadiationSiteBenchmark]:
             short_label="Surface (Unsh.)",
             overburden_mwe=0.0,
             T_env_K=300.0,
-            phi_ext_cm2_s=1.67e-2 + 8.10e-2,  # 9.77e-2 cm^-2 s^-1
-            cr_species="Atm. muons + ambient rock/concrete gamma",
+            # Subtract standard PCB internal background (5.426e-3) from total unshielded rate (9.766e-2)
+            # so Phi_ext + Phi_int,PCB = 9.766e-2 reproduces Harrington (2025) 17.1% muon share without double-counting
+            phi_ext_cm2_s=(1.67e-2 / 0.171) - (4.52e-3 / CARDANI_CHIP_AREA_CM2),  # 9.224e-2 cm^-2 s^-1
+            cr_species="Atm. muons + external rock/concrete gamma",
             default_P_env_W=1.0e6,
             citation="PDG (2024); Harrington et al., Nat. Commun. 16, 6428 (2025)",
         ),

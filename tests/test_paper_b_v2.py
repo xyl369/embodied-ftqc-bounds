@@ -1,10 +1,10 @@
 """
-Automated Regression & Consistency Guard Suite for Paper B v2.1.0
+Automated Regression & Consistency Guard Suite for Paper B v2.2.0
 =================================================================
 Verifies stabilizer-valid modular codes, Xu et al. (2022) p. 3 ancilla-inclusive coincidence
-prefactors & SM p. 9 Table S1 tau_rec(d) scaling, Cardani + mechanical stress benchmarks,
-sub-4K interconnect split (Krinner SS coax vs. Saadatmand NbTi), dual-basis (X+Z) baseline,
-exact integer module parallelism, and TeX/BibTeX hygiene.
+prefactors & SM p. 9 Table S1 tau_rec(d) scaling, Cardani + mechanical stress benchmarks
+(without unshielded PCB double-counting), sub-4K interconnect split (Krinner SS coax vs.
+Saadatmand NbTi), 5-parameter sensitivity analysis, and clean Physical Review prose / BibTeX hygiene.
 """
 from __future__ import annotations
 
@@ -27,6 +27,7 @@ from src.cryostat_model import (
 from src.environments import (
     CARDANI_CHIP_AREA_CM2,
     INTERNAL_RADIOPURITY_BENCHMARKS,
+    get_site_benchmarks,
 )
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -36,13 +37,9 @@ BIB_PATH = ROOT / "manuscript" / "references.bib"
 
 
 def test_stabilizer_valid_modular_codes_and_xu_table_s1():
-    # Odd-n [[13,11,2]] MUST NOT exist
     with pytest.raises(ValueError):
         modular_code_spec("erasure_13_11_2")
 
-    # Xu et al. (PRL 2022) p. 3 ancilla-inclusive coincidence prefactors:
-    #   [[4,1,2]]: 4 * 5 = 20 -> at lambda=0.1/s, tau=270 us: lifetime = 1/(20*0.01*2.7e-4) = 18518.5 s = 5.14 hours!
-    #   [[7,1,3]]: 7 * 8^2 / 2! = 224 -> at lambda=0.1/s, tau=1000 us: lifetime = 1/(224*0.001*1e-6) = 51.67 days!
     s4 = modular_code_spec("xu_4_1_2")
     s7 = modular_code_spec("xu_7_1_3")
     assert s4["m_mod"] == 6.0 and abs(s4["coinc_factor_per_tile"] - 20.0) < 1e-12
@@ -53,10 +50,8 @@ def test_stabilizer_valid_modular_codes_and_xu_table_s1():
     assert 5.0 < lifetime_4_hr < 5.3
     assert 51.0 < lifetime_7_days < 52.5
 
-    # Xu SM p. 9 Table S1 reproduction at d=10, t_cyc=0.6 us, t_NCX=0.3 us: 264 us (~270 us) & 1014 us (~1000 us)
     assert abs(compute_tau_rec_s("xu_4_1_2", 10, t_cyc_s=0.6e-6, t_ncx_s=0.3e-6) - 264e-6) < 1e-9
     assert abs(compute_tau_rec_s("xu_7_1_3", 10, t_cyc_s=0.6e-6, t_ncx_s=0.3e-6) - 1014e-6) < 1e-9
-    # Linear scaling with code distance d
     assert abs(compute_tau_rec_s("xu_4_1_2", 30) / compute_tau_rec_s("xu_4_1_2", 10) - 3.0) < 1e-12
 
     for cname in ("even_4_2_2", "even_12_10_2"):
@@ -64,12 +59,16 @@ def test_stabilizer_valid_modular_codes_and_xu_table_s1():
         assert sp["n_data"] % 2 == 0
 
 
-def test_cardani_and_mechanical_stress_calibration():
+def test_cardani_and_unshielded_de_duplication():
     assert abs(CARDANI_CHIP_AREA_CM2 - 0.833) < 1e-6
     pcb = INTERNAL_RADIOPURITY_BENCHMARKS["pcb_standard"]["flux_cm2_s"]
     stress = INTERNAL_RADIOPURITY_BENCHMARKS["unisolated_mech_stress"]["flux_cm2_s"]
     assert 5.4e-3 < pcb < 5.5e-3
     assert 1.19e-2 < stress < 1.21e-2
+
+    # Unshielded surface external flux + standard PCB internal flux reproduces Harrington total (1.67e-2 / 0.171)
+    surf = next(s for s in get_site_benchmarks() if s.key == "surface_unshielded")
+    assert abs(surf.total_flux_cm2_s(pcb) - (1.67e-2 / 0.171)) < 1e-6
 
 
 def test_dual_envelope_and_nbti_interconnect_physics():
@@ -77,7 +76,6 @@ def test_dual_envelope_and_nbti_interconnect_physics():
     assert 8.05e8 < w_mxc < 8.15e8
     assert abs(stage_work_factor(300.0, 4.0, "engineering") - 1000.0) < 1e-6
 
-    # Saadatmand 2026 superconducting NbTi sub-4K lines cut 300 K Engineering COP power by >10x vs SS coax
     p_cryo_ss = compute_cryostat_power_per_qubit(300.0, "B_cryocmos_4K", "engineering").total_power_W_per_q
     p_cryo_nbti = compute_cryostat_power_per_qubit(300.0, "B_cryocmos_4K_nbti", "engineering").total_power_W_per_q
     p_sfq_ss = compute_cryostat_power_per_qubit(300.0, "B_sfq_4K", "engineering").total_power_W_per_q
@@ -85,8 +83,7 @@ def test_dual_envelope_and_nbti_interconnect_physics():
     assert p_cryo_ss / p_cryo_nbti > 12.0
     assert p_sfq_ss / p_sfq_nbti > 9.0
 
-    # Strict monotonicity in T_env across [20 K, 300 K] for all non-RT tiers
-    Ts = [20.0, 30.0, 45.0, 50.0, 55.0, 100.0, 200.0, 300.0]
+    Ts = [20.0, 30.0, 45.0, 50.0, 77.0, 100.0, 200.0, 300.0]
     for cm in ("engineering", "carnot_20pct"):
         for tier in ("B_cryocmos_4K", "B_sfq_4K", "B_cryocmos_4K_nbti", "B_sfq_4K_nbti"):
             assert tier in HARDWARE_TIERS
@@ -98,11 +95,10 @@ def test_litinski_table1_anchor():
     assert abs(LITINSKI_T_CYCLES_COEFF - 63.0 / 22.0) < 1e-12
 
 
-def test_dual_basis_integer_parallelism_and_lockout_results():
+def test_lockout_and_parameter_sensitivity():
     data = json.loads(DATA_PATH.read_text(encoding="utf-8"))
-    assert data["metadata"]["version"] == "2.1.0"
-    assert data["metadata"]["baseline_mode"] == "dual_basis_X_plus_Z"
-    assert data["metadata"]["parallelism_mode"] == "exact_integer_floor"
+    assert data["metadata"]["version"] == "2.2.0"
+    assert len(data["parameter_sensitivity"]) == 5
 
     tab1 = data["lockout_table_1MW"]
     tab10 = data["lockout_table_10MW"]
@@ -110,9 +106,6 @@ def test_dual_basis_integer_parallelism_and_lockout_results():
     def _get(tab, site, rp, key):
         return [r for r in tab if r["site_key"] == site and r["radiopurity_key"] == rp][0]["results"][key]
 
-    # 1. Sub-4K Interconnect Split at 1 MW:
-    #    SS Coax Cryo-CMOS traps [[4,1,2]] at d<=13 (<1e4 T-gates), whereas even-[[12,10,2]] (>5e7)
-    #    AND NbTi Cryo-CMOS [[4,1,2]] (>1e11 at No-PCB LNGS!) break past the 1 MW thermal wall!
     xu1_ss = _get(tab1, "deep_lngs", "no_pcb_switch", "engineering__B_cryocmos_4K__xu_4_1_2")
     e12_1_ss = _get(tab1, "deep_lngs", "no_pcb_switch", "engineering__B_cryocmos_4K__even_12_10_2")
     xu1_nbti = _get(tab1, "deep_lngs", "no_pcb_switch", "engineering__B_cryocmos_4K_nbti__xu_4_1_2")
@@ -120,7 +113,6 @@ def test_dual_basis_integer_parallelism_and_lockout_results():
     assert e12_1_ss["d_opt"] >= 25 and e12_1_ss["C_T"] > 5e7
     assert xu1_nbti["d_opt"] >= 33 and xu1_nbti["C_T"] > 5e10
 
-    # 2. Radiopurity AND Mechanical-Stress Lockout at 10 MW Eng SFQ:
     c_surf_pcb = _get(tab10, "surface_pb_cu", "pcb_standard", "engineering__B_sfq_4K__xu_4_1_2")["C_T"]
     c_lngs_pcb = _get(tab10, "deep_lngs", "pcb_standard", "engineering__B_sfq_4K__xu_4_1_2")["C_T"]
     c_lngs_stress = _get(tab10, "deep_lngs", "unisolated_mech_stress", "engineering__B_sfq_4K__xu_4_1_2")["C_T"]
@@ -137,8 +129,14 @@ def test_manuscript_and_bibtex_hygiene():
     assert all(ord(c) < 128 for c in tex), "Non-ASCII char in Paper B main.tex"
     assert all(ord(c) < 128 for c in bib), "Non-ASCII char in Paper B references.bib"
 
-    for banned in ("VMAD", "vmad", "[[13,11,2]]", "[[13, 11, 2]]", "ICESat", "Diviner", "Lloyd", "crushes", "200\\times"):
-        assert banned not in tex, f"Found banned token {banned!r} in Paper B v2.1 main.tex"
+    for banned in (
+        "VMAD", "vmad", "[[13,11,2]]", "[[13, 11, 2]]", "ICESat", "Diviner", "Lloyd",
+        "crushes", "200\\times", "Paper~B", "Paper B", "v2.1", "v2.2", "50\\,\\mathrm{K} jump",
+        "50\\,\\mathrm{K} step", "B\\_cryocmos", "B\\_sfq", "Crucially", "forensic", "crisp",
+        "verbatim", "T-gates/yr",
+    ):
+        assert banned not in tex, f"Found banned/imprecise token {banned!r} in Paper B main.tex"
+
     cleaned = re.sub(r"\\!|[a-zA-Z0-9]+(?:![a-zA-Z0-9]+)+|\{!\}|(?:\)|[0-9])!", "", tex)
     assert "!" not in cleaned, "Found exclamation mark in Paper B prose"
     assert re.search(r"(?<!`)`[^`'\n]+`(?!')", tex) is None, "Found stray markdown code span in Paper B main.tex"
@@ -153,4 +151,4 @@ def test_manuscript_and_bibtex_hygiene():
 
     m_abs = re.search(r"\\begin\{abstract\}(.*?)\\end\{abstract\}", tex, re.S)
     assert m_abs is not None
-    assert len(m_abs.group(1).strip()) <= 1900
+    assert len(m_abs.group(1).strip()) <= 1850

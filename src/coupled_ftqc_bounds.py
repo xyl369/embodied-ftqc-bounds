@@ -190,16 +190,18 @@ def tile_error_rate_per_cycle(
     eta_cat: float = 1.0,
     p_fail_loc_fn: Optional[Callable[[int], float]] = None,
     tau_rec_override_s: Optional[float] = None,
+    tau_rec_scale: float = 1.0,
     mitigation_factor: float = WILLOW_MITIGATION_FACTOR,
+    qubit_pitch_mm: float = 1.0,
 ) -> Tuple[float, float, float, float]:
     """
     Compute (eps_total, eps_base, eps_burst, tau_rec_used_s) per surface-code cycle per logical tile.
     Couples dual-basis (X+Z) baseline QEC, Paper A's localized burst failure curve P_fail^loc(d),
-    and Xu et al. (2022) p. 3 & SM Table S1 catastrophic outer-code coincidences.
+    and Xu et al. (2022) p. 3 & SM Table S1 outer-code coincidences.
     """
     eps_base = dual_basis_baseline_error(d, pa)
     n_patch_q = 2 * d * d
-    chip_area_cm2 = n_patch_q * 0.01  # 1.0 mm pitch -> 0.01 cm^2/qubit (Saadatmand 2026 p. 6)
+    chip_area_cm2 = n_patch_q * ((qubit_pitch_mm * 0.1) ** 2)
     gamma_tot = chip_area_cm2 * total_flux_cm2_s * mitigation_factor
     gamma_loc = (1.0 - eta_cat) * gamma_tot
     gamma_cat = eta_cat * gamma_tot
@@ -211,18 +213,17 @@ def tile_error_rate_per_cycle(
     if code_name == "monolithic":
         tau_rec = 0.0
         eps_cat = float(0.5 * gamma_cat * T_CYC_S)
-    elif spec["d_outer"] == 2:
-        tau_rec = max(
-            compute_tau_rec_s(code_name, d) if tau_rec_override_s is None else tau_rec_override_s,
-            d * T_CYC_S,
+    elif spec["d_outer"] in (2, 3):
+        base_tau = (
+            tau_rec_scale * compute_tau_rec_s(code_name, d)
+            if tau_rec_override_s is None
+            else tau_rec_override_s
         )
-        eps_cat = float(spec["coinc_factor_per_tile"] * (gamma_cat ** 2) * tau_rec * T_CYC_S)
-    elif spec["d_outer"] == 3:
-        tau_rec = max(
-            compute_tau_rec_s(code_name, d) if tau_rec_override_s is None else tau_rec_override_s,
-            d * T_CYC_S,
-        )
-        eps_cat = float(spec["coinc_factor_per_tile"] * (gamma_cat ** 3) * (tau_rec ** 2) * T_CYC_S)
+        tau_rec = max(base_tau, d * T_CYC_S)
+        if spec["d_outer"] == 2:
+            eps_cat = float(spec["coinc_factor_per_tile"] * (gamma_cat ** 2) * tau_rec * T_CYC_S)
+        else:
+            eps_cat = float(spec["coinc_factor_per_tile"] * (gamma_cat ** 3) * (tau_rec ** 2) * T_CYC_S)
     else:
         raise ValueError(f"Unsupported outer distance: {spec['d_outer']}")
 
@@ -241,11 +242,15 @@ def solve_ftqc_ceiling(
     eta_cat: float = 1.0,
     p_fail_loc_fn: Optional[Callable[[int], float]] = None,
     tau_rec_override_s: Optional[float] = None,
+    tau_rec_scale: float = 1.0,
+    mitigation_factor: float = WILLOW_MITIGATION_FACTOR,
+    qubit_pitch_mm: float = 1.0,
+    eps_tot_budget: float = EPS_TOT,
     k_active: int = K_ACTIVE_DEFAULT,
     duration_s: float = YEAR_S,
 ) -> Dict:
     """
-    Maximize annual continuous non-Clifford T-gate count C_T^cont over odd d = 3..199
+    Maximize 1-year reliable non-Clifford T-gate budget N_T^max over odd d = 3..199
     enforcing exact integer module parallelism n_par = floor(P_env_W / P_min(d)) >= 1.
     """
     cryo = compute_cryostat_power_per_qubit(T_env_K, tier=tier, cooling_model=cooling_model, t_cyc_s=T_CYC_S)
@@ -272,9 +277,11 @@ def solve_ftqc_ceiling(
         c_energy = (n_par * duration_s) / t_dist_s
         eps_tot, eps_b, eps_r, tau_s = tile_error_rate_per_cycle(
             d, total_flux_cm2_s, pa, code_name=code_name,
-            eta_cat=eta_cat, p_fail_loc_fn=p_fail_loc_fn, tau_rec_override_s=tau_rec_override_s,
+            eta_cat=eta_cat, p_fail_loc_fn=p_fail_loc_fn,
+            tau_rec_override_s=tau_rec_override_s, tau_rec_scale=tau_rec_scale,
+            mitigation_factor=mitigation_factor, qubit_pitch_mm=qubit_pitch_mm,
         )
-        c_rel = EPS_TOT / (k_active * LITINSKI_T_CYCLES_COEFF * d * eps_tot)
+        c_rel = eps_tot_budget / (k_active * LITINSKI_T_CYCLES_COEFF * d * eps_tot)
         c_val = min(c_energy, c_rel)
         if c_val > best["C_T_continuous"]:
             regime = "Radiation_Limited" if (c_rel < c_energy and eps_r > eps_b) else (
@@ -415,7 +422,7 @@ def run_all_v2_phase_diagrams() -> Dict:
                 for p_w in p_env_grid
             ]
 
-    t_env_grid = [20.0, 30.0, 50.0, 100.0, 150.0, 200.0, 250.0, 275.0, 300.0]
+    t_env_grid = [20.0, 30.0, 50.0, 77.0, 100.0, 150.0, 200.0, 250.0, 275.0, 300.0]
     cryo_table = []
     for T in t_env_grid:
         entry = {"T_env_K": T, "rad_flux_W_m2": radiative_flux_W_m2(T, 0.90)}
@@ -426,10 +433,77 @@ def run_all_v2_phase_diagrams() -> Dict:
             }
         cryo_table.append(entry)
 
+    # 6. Five-Parameter Tornado Sensitivity Analysis (10 MW Eng. SFQ, Xu [[4,1,2]], Deep LNGS Std PCB vs No-PCB)
+    ft_lngs_pcb = lngs.total_flux_cm2_s(INTERNAL_RADIOPURITY_BENCHMARKS["pcb_standard"]["flux_cm2_s"])
+    ft_lngs_nopcb = lngs.total_flux_cm2_s(INTERNAL_RADIOPURITY_BENCHMARKS["no_pcb_switch"]["flux_cm2_s"])
+    ft_surf_pcb = surf_pb.total_flux_cm2_s(INTERNAL_RADIOPURITY_BENCHMARKS["pcb_standard"]["flux_cm2_s"])
+
+    def _eval_pair(**kw) -> Dict:
+        r_surf = solve_ftqc_ceiling(300.0, 1.0e7, ft_surf_pcb, "B_sfq_4K", "engineering", pa, "xu_4_1_2", p_fail_loc_fn=loc_bayes_fn, **kw)
+        r_pcb = solve_ftqc_ceiling(lngs.T_env_K, 1.0e7, ft_lngs_pcb, "B_sfq_4K", "engineering", pa, "xu_4_1_2", p_fail_loc_fn=loc_bayes_fn, **kw)
+        r_clean = solve_ftqc_ceiling(lngs.T_env_K, 1.0e7, ft_lngs_nopcb, "B_sfq_4K", "engineering", pa, "xu_4_1_2", p_fail_loc_fn=loc_bayes_fn, **kw)
+        return {
+            "surface_pb_pcb": r_surf["C_T_continuous"],
+            "lngs_pcb": r_pcb["C_T_continuous"],
+            "lngs_nopcb": r_clean["C_T_continuous"],
+            "lngs_vs_surface_pcb_ratio": r_pcb["C_T_continuous"] / max(r_surf["C_T_continuous"], 1e-12),
+            "nopcb_vs_pcb_lngs_ratio": r_clean["C_T_continuous"] / max(r_pcb["C_T_continuous"], 1e-12),
+        }
+
+    base_sens = _eval_pair(eta_cat=1.0)
+    sensitivity_rows = [
+        {
+            "param": "eta_cat",
+            "label": r"Chip-erasure fraction $\eta_{\mathrm{cat}}$ ($0.1 \leftrightarrow 1.0$)",
+            "favorable_desc": "eta_cat = 0.1",
+            "adverse_desc": "eta_cat = 1.0 (baseline)",
+            "favorable": _eval_pair(eta_cat=0.1),
+            "baseline": base_sens,
+            "adverse": base_sens,
+            "extra_eta_0p01": _eval_pair(eta_cat=0.01),
+        },
+        {
+            "param": "f_hw",
+            "label": r"Burst conversion $f_{\mathrm{hw}}$ ($0.1\times \leftrightarrow 10\times$)",
+            "favorable_desc": "0.1x f_hw (2.8e-4)",
+            "adverse_desc": "10x f_hw (2.8e-2)",
+            "favorable": _eval_pair(eta_cat=1.0, mitigation_factor=0.1 * WILLOW_MITIGATION_FACTOR),
+            "baseline": base_sens,
+            "adverse": _eval_pair(eta_cat=1.0, mitigation_factor=10.0 * WILLOW_MITIGATION_FACTOR),
+        },
+        {
+            "param": "qubit_pitch",
+            "label": r"Qubit pitch $a_{\mathrm{pitch}}$ ($0.5\,\mathrm{mm} \leftrightarrow 2.0\,\mathrm{mm}$)",
+            "favorable_desc": "0.5 mm (0.25x area)",
+            "adverse_desc": "2.0 mm (4x area)",
+            "favorable": _eval_pair(eta_cat=1.0, qubit_pitch_mm=0.5),
+            "baseline": base_sens,
+            "adverse": _eval_pair(eta_cat=1.0, qubit_pitch_mm=2.0),
+        },
+        {
+            "param": "tau_rec_scale",
+            "label": r"Recovery window $\tau_{\mathrm{rec}}$ ($0.25\times \leftrightarrow 2.0\times$)",
+            "favorable_desc": "0.25x (Knill/parallel)",
+            "adverse_desc": "2.0x slower links",
+            "favorable": _eval_pair(eta_cat=1.0, tau_rec_scale=0.25),
+            "baseline": base_sens,
+            "adverse": _eval_pair(eta_cat=1.0, tau_rec_scale=2.0),
+        },
+        {
+            "param": "eps_tot",
+            "label": r"Target failure budget $\varepsilon_{\mathrm{tot}}$ ($10^{-1} \leftrightarrow 10^{-3}$)",
+            "favorable_desc": "eps_tot = 1e-1",
+            "adverse_desc": "eps_tot = 1e-3",
+            "favorable": _eval_pair(eta_cat=1.0, eps_tot_budget=1.0e-1),
+            "baseline": base_sens,
+            "adverse": _eval_pair(eta_cat=1.0, eps_tot_budget=1.0e-3),
+        },
+    ]
+
     payload = {
         "metadata": {
-            "paper": "Paper B v2.1 — Coupled Radiopurity/Stress, Modular Erasure, and Dual-Envelope Cryogenic Phase Diagrams",
-            "version": "2.1.0",
+            "paper": "Coupled Radiopurity/Stress, Modular Erasure, and Cryogenic Bounds for Superconducting FTQC",
+            "version": "2.2.0",
             "paper_a_stim_anchor": pa,
             "baseline_mode": "dual_basis_X_plus_Z",
             "parallelism_mode": "exact_integer_floor",
@@ -453,10 +527,11 @@ def run_all_v2_phase_diagrams() -> Dict:
         "tau_rec_sensitivity": tau_scan,
         "power_scaling": {"P_env_grid_W": p_env_grid, "curves": power_curves},
         "cryostat_dual_envelope": cryo_table,
+        "parameter_sensitivity": sensitivity_rows,
     }
     out_path = project_root / "data" / "coupled_ftqc_v2_results.json"
     out_path.write_text(json.dumps(payload, indent=2), encoding="utf-8")
-    print(f"Saved Paper B v2.1 coupled phase diagrams -> {out_path}")
+    print(f"Saved Paper B v2.2 coupled phase diagrams -> {out_path}")
     return payload
 
 

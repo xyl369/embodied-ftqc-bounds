@@ -1,4 +1,4 @@
-\begin{thebibliography}{46}
+\begin{thebibliography}{43}
 \providecommand{\natexlab}[1]{#1}
 \providecommand{\url}[1]{\texttt{#1}}
 \expandafter\ifx\csname urlstyle\endcsname\relax
@@ -374,27 +374,5 @@ Oscar Higgott and Craig Gidney.
   minimum-weight matching.
 \newblock \emph{Quantum}, 9:\penalty0 1600, 2025.
 \newblock \doi{10.22331/q-2025-01-20-1600}.
-
-\bibitem[Ade et~al.(2011)Ade, Aghanim, Arnaud, Ashdown, Aumont, Baccigalupi,
-  Baker, Balbi, Banday, Barreiro, et~al.]{Planck2011AA}
-P.~A.~R. Ade, N.~Aghanim, M.~Arnaud, M.~Ashdown, J.~Aumont, C.~Baccigalupi,
-  M.~Baker, A.~Balbi, A.~J. Banday, R.~B. Barreiro, et~al.
-\newblock {Planck} early results. {II}. the thermal performance of {Planck}.
-\newblock \emph{Astronomy \& Astrophysics}, 536:\penalty0 A2, 2011.
-\newblock \doi{10.1051/0004-6361/201116486}.
-
-\bibitem[Raab(2010)]{Raab2010Cryogenics}
-Johannes Raab.
-\newblock Northrop {Grumman} aerospace systems cryocooler overview.
-\newblock \emph{Cryogenics}, 50\penalty0 (9):\penalty0 572--581, 2010.
-\newblock \doi{10.1016/j.cryogenics.2010.02.009}.
-
-\bibitem[Petach et~al.(2020)Petach, Michaelian, and Nguyen]{Petach2020MIRI}
-Michael Petach, Mark Michaelian, and Tanh Nguyen.
-\newblock Modifications to the {MIRI} cryocooler design to provide significant
-  lift in the 2{K} to 4{K} range.
-\newblock \emph{IOP Conference Series: Materials Science and Engineering},
-  755:\penalty0 012018, 2020.
-\newblock \doi{10.1088/1757-899X/755/1/012018}.
 
 \end{thebibliography}
