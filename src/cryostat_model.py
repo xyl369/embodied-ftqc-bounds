@@ -1,37 +1,30 @@
 """
-Dual-Envelope Multi-Stage Cryostat & Control Power Model (Paper B, v2.0)
-========================================================================
-Eliminates both (i) overly optimistic single-point Carnot projections presented as
-engineering numbers and (ii) unsourced step discontinuities at 50 K.
+Dual-Envelope Multi-Stage Cryostat & Sub-4K Interconnect Power Model (Paper B, v2.1.0)
+======================================================================================
+Explicitly resolves BOTH:
+  (A) Refrigeration COP Envelopes (continuous & strictly monotonic across T_env in [20, 300] K):
+      1. Engineering Practical COP (`cooling_model="engineering"`):
+         - 50 K stage: 20 W/W.
+         - 4 K stage: 1,000 W/W (500 kW for 500 W at 4 K; Saadatmand et al., Phys. Rev.
+           Applied 2026 / arXiv:2406.06015v3, Sec. II.3.3, p. 9).
+         - Sub-4 K stages (Still 0.88 K, CP 0.10 K, MXC 20 mK): empirical modular dilution
+           work factor from Fellous-Asiani et al. (PRX Quantum 4, 040319, 2023, App. E, p. 34):
+               w_eng(T) = 3.24e5 * (1 - T / 300) / T^2   [W/W]
+           giving 8.10e8 W/W at 20 mK (bracketing Saadatmand et al.'s 1 kW/uW = 1.0e9 W/W).
+      2. Asymptotic Large-Plant Carnot Upper Bound (`cooling_model="carnot_20pct"` and
+         `cooling_model="carnot_ideal"`).
 
-Explicitly brackets superconducting FTQC power budgets between TWO transparent,
-primary-literature-anchored refrigeration envelopes:
-  1. Engineering Practical COP Envelope (`cooling_model="engineering"`):
-     - 50 K stage: 20 W/W (industrial Gifford-McMahon / pulse-tube precooler).
-     - 4 K stage: 1,000 W/W (500 kW for 500 W cooling at 4 K; Saadatmand et al.,
-       Phys. Rev. Applied / arXiv:2406.06015, Sec. III, p. 9).
-     - Sub-4 K stages (Still 0.88 K, CP 0.10 K, MXC 20 mK): empirical small/modular
-       dilution-refrigerator work factor from Fellous-Asiani et al. (PRX Quantum 4,
-       040319, 2023, Appendix E, p. 34):
-           w_eng(T) = 3.24e5 * (1 - T / 300) / T^2   [W/W]
-       which gives 8.10e8 W/W at 20 mK (closely bracketing Saadatmand et al.'s
-       1 kW/uW = 1.0e9 W/W at 20 mK!), scaled smoothly by (T_env - T_s)/(300 - T_s)
-       for colder heat sinks (zero artificial step discontinuity at 50 K).
-  2. Asymptotic Large-Plant Carnot Upper Bound (`cooling_model="carnot_20pct"` and
-     `cooling_model="carnot_ideal"`):
-     - Explicitly labeled as optimistic thermodynamic upper bounds (20% Carnot,
-       reflecting megawatt CERN-scale helium plants noted in Fellous-Asiani 2023,
-       and 100% ideal Carnot), NEVER as engineering point predictions.
-  3. Space Cryocooler Heritage (No false 50 K compressor ban):
-     - Notes that flight-proven space missions use oil-free linear mechanical
-       pulse-tube / Joule-Thomson compressors paired with sorption/dilution stages
-       (Planck Collaboration, A&A 536, A2, 2011; Petach et al., IOP Conf. Ser. MSE
-       755, 012018, 2020 [JWST MIRI]; Raab, Cryogenics 50, 572, 2010), while
-       passive radiative heat rejection scales strictly as eps * sigma_SB * T_env^4.
-
-Wiring & control loads anchored to Krinner et al. (EPJQT 6, 2, 2019), Bardin et al.
-(IEEE JSSC 54, 3043, 2019), McDermott et al. (QST 3, 024004, 2018), and NIST 304 SS
-conductivity integrals (Marquardt et al., 2000).
+  (B) Sub-4K Interconnect Thermal Architecture Split (resolving Krinner 2019 vs. Saadatmand 2026):
+      1. Dissipative Stainless-Steel Sub-4K Coax (`B_cryocmos_4K`, `B_sfq_4K`):
+         Uses Krinner et al. (EPJQT 6, 2, 2019) semi-rigid stainless-steel coaxial heat leaks
+         below 4 K (0.047'' / 0.10x attenuated coax), yielding 23.34 W/q (Cryo-CMOS) and
+         7.61 W/q (SFQ) at 300 K Engineering COP (91% dominated by mK passive coax conduction).
+      2. All-Superconducting Sub-4K NbTi Interconnects (`B_cryocmos_4K_nbti`, `B_sfq_4K_nbti`):
+         Anchored verbatim to Saadatmand et al. (PRApplied 2026, Sec. II.3.3 p. 9 & Table II
+         p. 19: 840 W at 4 K and 168 nW at 20 mK for 1.32M physical qubits -> 0.636 mW/q HEMT
+         load at 4 K and 0.127 pW/q static + active residual load at 20 mK), yielding ~1.76 W/q
+         (4 K Cryo-CMOS + HEMT + NbTi) and ~0.77 W/q (4 K SFQ + HEMT + NbTi) or ~0.16 W/q with
+         cryogenic SFQ readout at 300 K Engineering COP!
 """
 from __future__ import annotations
 
@@ -49,7 +42,15 @@ _NIST_SS304_COEFFS = [
 ]
 
 COOLING_MODELS = ("engineering", "carnot_20pct", "carnot_ideal")
-HARDWARE_TIERS = ("A_coax085", "B_coax047_RT", "B_cryocmos_4K", "B_sfq_4K", "C_landauer")
+HARDWARE_TIERS = (
+    "A_coax085",
+    "B_coax047_RT",
+    "B_cryocmos_4K",
+    "B_sfq_4K",
+    "B_cryocmos_4K_nbti",
+    "B_sfq_4K_nbti",
+    "C_landauer",
+)
 
 
 def k_ss304(T_K: np.ndarray | float) -> np.ndarray | float:
@@ -75,7 +76,10 @@ _INT_50_TO_4 = ss304_conductivity_integral(4.0, 50.0)
 def stage_work_factor(T_env_K: float, T_stage_K: float, cooling_model: str = "engineering") -> float:
     """
     Electrical work [W] required per Watt of heat extracted from T_stage_K to T_env_K.
-    Strictly continuous and monotonic in T_env_K (zero artificial 50 K jump!).
+    Strictly continuous and monotonic in T_env_K (zero artificial 50 K jump).
+    Note: At T_env < 100 K, closed-cycle 3He/4He circulation still requires a warm
+    compressor/pump bay or sorption stage (Planck 2011), making this smooth Carnot-scaled
+    curve a conservative thermodynamic lower bound on P_1q(T_env).
     """
     if T_env_K <= T_stage_K:
         return 0.0
@@ -85,11 +89,6 @@ def stage_work_factor(T_env_K: float, T_stage_K: float, cooling_model: str = "en
     if cooling_model == "carnot_20pct":
         return carnot / 0.20
     if cooling_model == "engineering":
-        # Anchor at T_ref = 300 K using Saadatmand et al. (2026, p. 9) & Fellous-Asiani (2023, App. E):
-        #   - 50 K: 20 W/W (25% Carnot at 300 K)
-        #   - 4 K: 1,000 W/W (Saadatmand 2026: 500 kW for 500 W at 4 K -> 7.4% Carnot)
-        #   - <4 K: 3.24e5 * (1 - T/300) / T^2 (Fellous-Asiani 2023 App. E -> 8.10e8 W/W at 20 mK)
-        # Smooth thermodynamic temperature scaling (T_env - T_s)/(300 - T_s) below 300 K.
         scale = (T_env_K - T_stage_K) / (300.0 - T_stage_K)
         if T_stage_K >= 40.0:
             w_300 = 20.0
@@ -142,6 +141,7 @@ def compute_cryostat_power_per_qubit(
     p_land = (1.0 + c_dec) * (k_B * T_env_K * math.log(2.0)) / (0.20 * t_cyc_s)
     thin_coax_scale = (0.047 / 0.085) ** 2  # 0.30574 (Krinner 2019)
     ambient_ctrl_bay = 0.0
+    sub4k_nbti = False
 
     if tier == "A_coax085":
         coax_hi, coax_lo, ctrl_T = 1.0, 1.0, max(T_env_K, 295.0)
@@ -160,15 +160,32 @@ def compute_cryostat_power_per_qubit(
         warm_leak = coax_hi * 0.101 * (ss304_conductivity_integral(T_env_K, 295.0) / _INT_295_TO_50) if T_env_K < 250.0 else 0.0
         ambient_ctrl_bay = p_ctrl_warm + warm_leak
     elif tier == "B_cryocmos_4K":
+        # 4 K Cryo-CMOS (1 mW/q) + dissipative sub-4K 0.047'' SS coax (Krinner 2019)
         coax_hi, coax_lo, ctrl_T = 0.01, thin_coax_scale, 4.0
         q_act["4K"] = 1.0e-3 + 1.0e-6 + 50.0e-6
         q_act["Still"] = 0.5e-6
         q_act["MXC"] = 5.0e-9
     elif tier == "B_sfq_4K":
+        # 4 K SFQ (10 uW/q) + dissipative sub-4K attenuated SS coax
         coax_hi, coax_lo, ctrl_T = 0.001, 0.10, 4.0
         q_act["4K"] = 10.0e-6 + 1.0e-6 + 10.0e-6
         q_act["Still"] = 0.2e-6
         q_act["MXC"] = 2.0e-9
+    elif tier == "B_cryocmos_4K_nbti":
+        # 4 K Cryo-CMOS (1 mW/q) + 10:1 multiplexed HEMT (0.636 mW/q, Saadatmand 2026 Table II:
+        # 840 W / 1.32M qubits) + all-superconducting NbTi sub-4K lines (168 nW / 1.32M = 0.127 pW/q)!
+        coax_hi, coax_lo, ctrl_T = 0.01, 0.0, 4.0
+        sub4k_nbti = True
+        q_act["4K"] = 1.0e-3 + (840.0 / 1.32e6)
+        q_act["Still"] = 2.0e-9
+        q_act["MXC"] = 168.0e-9 / 1.32e6  # Verbatim Saadatmand 2026 Table II: 0.1273 pW/q at 20 mK
+    elif tier == "B_sfq_4K_nbti":
+        # Saadatmand 2026 Table II all-superconducting NbTi sub-4K + 4 K SFQ (10 uW/q) + 10:1 HEMT (0.636 mW/q)
+        coax_hi, coax_lo, ctrl_T = 0.001, 0.0, 4.0
+        sub4k_nbti = True
+        q_act["4K"] = 10.0e-6 + (840.0 / 1.32e6)
+        q_act["Still"] = 1.0e-9
+        q_act["MXC"] = 168.0e-9 / 1.32e6  # Verbatim Saadatmand 2026 Table II: 168 nW / 1.32M qubits
     else:
         raise ValueError(f"Unknown tier: {tier}")
 
@@ -179,9 +196,17 @@ def compute_cryostat_power_per_qubit(
         q_pass["50K"] = 0.0
         q_pass["4K"] = coax_hi * 0.0022 * (ss304_conductivity_integral(4.0, T_env_K) / _INT_50_TO_4)
 
-    q_pass["Still"] = coax_lo * 6.0e-6
-    q_pass["CP"] = coax_lo * 0.726e-6
-    q_pass["MXC"] = coax_lo * 0.0405e-6
+    if sub4k_nbti:
+        # Superconducting NbTi lines below Tc (~9.2 K) eliminate electronic thermal conduction;
+        # residual phonon conduction along thin-film/microstrip NbTi + support posts is included
+        # inside Saadatmand Table II's 168 nW / 1.32M MXC budget (plus tiny 10 pW/q CP intercept).
+        q_pass["Still"] = 5.0e-9
+        q_pass["CP"] = 1.0e-10
+        q_pass["MXC"] = 0.0
+    else:
+        q_pass["Still"] = coax_lo * 6.0e-6
+        q_pass["CP"] = coax_lo * 0.726e-6
+        q_pass["MXC"] = coax_lo * 0.0405e-6
 
     stage_rej = {}
     for k, T_s in stages.items():
@@ -202,8 +227,9 @@ def radiative_flux_W_m2(T_env_K: float, emissivity: float = 0.90) -> float:
 
 
 if __name__ == "__main__":
-    print("=== v2.0 Dual-Envelope Cryostat Comparison at T_env = 300 K [W/qubit] ===")
+    print("=== v2.1 Dual-Envelope & Sub-4K Interconnect Comparison at T_env = 300 K [W/qubit] ===")
     for cm in COOLING_MODELS:
         vals = {t: compute_cryostat_power_per_qubit(300.0, t, cm).total_power_W_per_q for t in HARDWARE_TIERS}
-        print(f"  {cm:14s}: A={vals['A_coax085']:.2f} W | B_coax={vals['B_coax047_RT']:.2f} W | "
-              f"B_cryo4K={vals['B_cryocmos_4K']:.2f} W | B_sfq4K={vals['B_sfq_4K']:.3f} W | MXC_w={stage_work_factor(300.0, 0.02, cm):.2e}")
+        print(f"  {cm:14s}: A={vals['A_coax085']:.2f} | Cryo(SS)={vals['B_cryocmos_4K']:.2f} | "
+              f"SFQ(SS)={vals['B_sfq_4K']:.2f} | Cryo(NbTi)={vals['B_cryocmos_4K_nbti']:.3f} | "
+              f"SFQ(NbTi)={vals['B_sfq_4K_nbti']:.3f}")

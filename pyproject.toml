@@ -1,6 +1,6 @@
 [project]
 name = "embodied-ftqc-bounds"
-version = "2.0.0"
+version = "2.1.0"
 description = "Full-stack radiopurity lockout, stabilizer-valid modular erasure, and dual-envelope cryogenic phase diagrams for superconducting fault-tolerant quantum computation"
 requires-python = ">=3.12"
 dependencies = [

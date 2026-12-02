@@ -1,4 +1,4 @@
-\begin{thebibliography}{44}
+\begin{thebibliography}{46}
 \providecommand{\natexlab}[1]{#1}
 \providecommand{\url}[1]{\texttt{#1}}
 \expandafter\ifx\csname urlstyle\endcsname\relax
@@ -155,14 +155,14 @@ Francesco De~Dominicis, Tanay Roy, Ambra Mariani, Mustafa Bal, Camilla Bonomo,
 \newblock \emph{EPJ Quantum Technology}, 13:\penalty0 47, 2026.
 \newblock \doi{10.1140/epjqt/s40507-026-00490-2}.
 
-\bibitem[Kurilovich et~al.(2025)Kurilovich, Roberts, Martin, McEwen, Eickbusch,
+\bibitem[Kurilovich et~al.(2026)Kurilovich, Roberts, Martin, McEwen, Eickbusch,
   Faoro, Ioffe, Atalaya, Bilmes, Kreikebaum, et~al.]{Kurilovich2025PRX}
 Vladislav~D. Kurilovich, Gabrielle Roberts, Leigh~S. Martin, Matt McEwen, Alec
   Eickbusch, Lara Faoro, Lev~B. Ioffe, Juan Atalaya, Alexander Bilmes,
   John~Mark Kreikebaum, et~al.
-\newblock Correlated error bursts in a gap-engineered superconducting qubit
-  array.
-\newblock \emph{arXiv preprint arXiv:2506.18228}, 2025.
+\newblock Correlated phase error bursts in a gap-engineered superconducting
+  qubit array.
+\newblock \emph{Physical Review X}, 16:\penalty0 021025, 2026.
 \newblock arXiv:2506.18228.
 
 \bibitem[Cardani et~al.(2023)Cardani, Colantoni, Cruciani, De~Dominicis,
@@ -175,6 +175,23 @@ L.~Cardani, I.~Colantoni, A.~Cruciani, F.~De~Dominicis, G.~D'Imperio,
   qubits.
 \newblock \emph{The European Physical Journal C}, 83:\penalty0 94, 2023.
 \newblock \doi{10.1140/epjc/s10052-023-11199-2}.
+
+\bibitem[Kono et~al.(2024)Kono, Pan, Chegnizadeh, Wang, Youssefi, Scigliuzzo,
+  and Kippenberg]{Kono2024NatComm}
+S.~Kono, J.~Pan, M.~Chegnizadeh, X.~Wang, A.~Youssefi, M.~Scigliuzzo, and T.~J.
+  Kippenberg.
+\newblock Mechanically induced correlated errors on superconducting qubits with
+  relaxation times exceeding 0.4~ms.
+\newblock \emph{Nature Communications}, 15:\penalty0 3950, 2024.
+
+\bibitem[Anthony-Petersen et~al.(2024)Anthony-Petersen, Biekert, Bunker, Chang,
+  Chang, Chaplinsky, Fascione, Fink, Garcia-Sciveres, Guo,
+  et~al.]{AnthonyPetersen2024}
+R.~Anthony-Petersen, A.~Biekert, R.~Bunker, C.~L. Chang, Y.-Y. Chang,
+  L.~Chaplinsky, E.~Fascione, C.~W. Fink, M.~Garcia-Sciveres, R.~Guo, et~al.
+\newblock A stress-induced source of phonon bursts and quasiparticle poisoning.
+\newblock \emph{Nature Physics}, 20:\penalty0 1990--1998, 2024.
+\newblock arXiv:2208.02790.
 
 \bibitem[Orrell and Loer(2021)]{Orrell2021}
 John~L. Orrell and Ben Loer.
@@ -213,7 +230,7 @@ Bernard~Ousmane Sane, Rodney Van~Meter, and Michal Hajdu{\v{s}}ek.
 \newblock Fight or flight: Cosmic ray-induced phonons and the quantum surface
   code.
 \newblock In \emph{2023 IEEE International Conference on Quantum Computing and
-  Engineering (QCE)}, 2023.
+  Engineering (QCE)}, pages 1378--1388, 2023.
 \newblock arXiv:2307.16533.
 
 \bibitem[Chadwick et~al.(2024)Chadwick, Kang, Viszlai, Lin, and
@@ -223,7 +240,7 @@ Jason~D. Chadwick, Christopher Kang, Joshua Viszlai, Sophia~Fuhui Lin, and
 \newblock Averting multi-qubit burst errors in surface code magic state
   factories.
 \newblock In \emph{2024 IEEE International Conference on Quantum Computing and
-  Engineering (QCE)}, 2024.
+  Engineering (QCE)}, pages 1089--1101, 2024.
 \newblock arXiv:2405.00146.
 
 \bibitem[Kim(2026)]{Kim2026LatticeSurgery}
