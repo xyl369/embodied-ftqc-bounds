@@ -12,24 +12,24 @@ Models the total effective burst-inducing flux as:
        (attenuates external gamma while leaving sea-level muons).
      - Shallow Underground (Fermilab NEXUS, 107 m / ~250 m.w.e. + 4pi Pb shield):
        1.5e-4 cm^-2 s^-1 (>99% muon reduction; Bratrud et al., Nat. Commun. 16, 2025).
-     - Deep Underground + Standard 10 cm Pb/Cu Shield (De Dominicis et al., EPJQT 13, 47,
-       2026 Table I: residual cavern 208Tl gamma 1.3 mHz on 0.5625 cm^2 -> 2.31e-3 cm^-2 s^-1
-       if unmitigated by thicker water/Pb shielding, vs. full 4pi >25 cm Pb/PE deep shield
-       at INFN-LNGS 3,800 m.w.e. reaching the muon floor 2.58e-8 cm^-2 s^-1, Mei & Hime 2006).
+     - Deep Underground + Cryostat Cu/Pb Shield (De Dominicis et al., EPJQT 13, 47,
+       2026 Table 1: GEANT4 simulated residual lab gamma 1.3 mHz on 0.5625 cm^2 -> 2.31e-3 cm^-2 s^-1,
+       vs. full multi-layer Pb/Cu deep shield at INFN-LNGS 1.4 km / ~3,800 m.w.e.
+       approaching the muon floor 2.58e-8 cm^-2 s^-1, Mei & Hime 2006; Cardani 2023).
      - Ultra-Deep / Abyssal Overburden (4,000 m.w.e. + full gamma shield):
-       7.0e-9 cm^-2 s^-1 (Mei & Hime 2006).
+       7.0e-9 cm^-2 s^-1 (rounded from 6.77e-9 Eq. 4 fit, Mei & Hime 2006).
      - 1 AU Unshielded Space GCR Reference: 4.0 cm^-2 s^-1 (PDG 2024).
 
   2. Generalized Internal Cryostat Burst Axis (Phi_int = Phi_int,rad + Phi_mech,eq [cm^-2 s^-1]):
-     Anchored to Cardani et al., Eur. Phys. J. C 83, 94 (2023) Table 4 (0.833 cm^2 Si chip),
-     De Dominicis et al., EPJQT 13, 47 (2026) Table I & Sec. IV (p. 4, 8), Kono et al.,
-     Nat. Commun. 15, 3950 (2024), and Anthony-Petersen et al., Nat. Phys. 20 (2024):
+     Anchored to Cardani et al., Eur. Phys. J. C 83, 94 (2023) Table 4 (GEANT4 sim on 0.833 cm^2 Si chip),
+     De Dominicis et al., EPJQT 13, 47 (2026) Table 1, Kono et al.,
+     Nat. Commun. 15, 3950 (2024), and Anthony-Petersen et al., Nat. Commun. 15, 6444 (2024):
      - Unisolated Mechanical / Thermal-Stress Phonon Floor (10 mHz phonon-only bursts on
        0.833 cm^2 from pulse-tube vibrations [Kono 2024] & holder/film stress relaxation
        [Anthony-Petersen 2024]): Phi_int = 1.20e-2 cm^-2 s^-1 (insensitive to overburden
        AND radiopurity!).
-     - Standard Commercial PCB (Cardani Table 4, Comp. A: 4.52 +/- 0.04 mHz; corroborated
-       by De Dominicis Table I Rogers RO4003C PCB: 2.7 mHz on 0.5625 cm^2 = 4.80e-3):
+     - Standard Commercial PCB (Cardani Table 4, Comp. A FR408HR: 4.52 +/- 0.04 mHz; corroborated
+       by De Dominicis Table 1 PCB-dominated setup rate: 2.7 mHz on 0.5625 cm^2 = 4.80e-3):
        Phi_int = 5.43e-3 cm^-2 s^-1  [CURRENT LABORATORY REALITY]
      - Improved Non-Magnetic PCB (Cardani Table 1, Comp. A*):
        Phi_int = 1.85e-3 cm^-2 s^-1

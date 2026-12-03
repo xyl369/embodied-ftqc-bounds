@@ -1,4 +1,4 @@
-\begin{thebibliography}{43}
+\begin{thebibliography}{45}
 \providecommand{\natexlab}[1]{#1}
 \providecommand{\url}[1]{\texttt{#1}}
 \expandafter\ifx\csname urlstyle\endcsname\relax
@@ -20,10 +20,17 @@ Rajeev Acharya, Dmitry~A. Abanin, Laleh Aghababaie-Beni, Igor Aleiner, Trond~I.
 \newblock \emph{Nature}, 638:\penalty0 920--926, 2025.
 \newblock \doi{10.1038/s41586-024-08449-y}.
 
-\bibitem[Litinski(2019)]{Litinski2019}
+\bibitem[Litinski(2019{\natexlab{a}})]{Litinski2019Game}
+Daniel Litinski.
+\newblock A game of surface codes: Large-scale quantum computing with lattice
+  surgery.
+\newblock \emph{Quantum}, 3:\penalty0 128, 2019{\natexlab{a}}.
+\newblock \doi{10.22331/q-2019-03-05-128}.
+
+\bibitem[Litinski(2019{\natexlab{b}})]{Litinski2019}
 Daniel Litinski.
 \newblock Magic state distillation: Not as costly as you think.
-\newblock \emph{Quantum}, 3:\penalty0 205, 2019.
+\newblock \emph{Quantum}, 3:\penalty0 205, 2019{\natexlab{b}}.
 \newblock \doi{10.22331/q-2019-12-02-205}.
 
 \bibitem[Veps{\"a}l{\"a}inen et~al.(2020)Veps{\"a}l{\"a}inen, Karamlou, Orrell,
@@ -142,7 +149,7 @@ G.~Bratrud, S.~Lewis, K.~Anyang, A.~Col{\'o}n~Cesan{\'i}, T.~Dyson, H.~Magoon,
   D.~Sabhari, G.~Spahn, G.~Wagner, R.~Gualtieri, et~al.
 \newblock Measurement of correlated charge noise in superconducting qubits at
   an underground facility.
-\newblock \emph{Nature Communications}, 16, 2025.
+\newblock \emph{Nature Communications}, 16:\penalty0 9906, 2025.
 \newblock \doi{10.1038/s41467-025-63724-4}.
 
 \bibitem[De~Dominicis et~al.(2026)De~Dominicis, Roy, Mariani, Bal, Bonomo,
@@ -163,6 +170,7 @@ Vladislav~D. Kurilovich, Gabrielle Roberts, Leigh~S. Martin, Matt McEwen, Alec
 \newblock Correlated phase error bursts in a gap-engineered superconducting
   qubit array.
 \newblock \emph{Physical Review X}, 16:\penalty0 021025, 2026.
+\newblock \doi{10.1103/1bl4-b2f7}.
 \newblock arXiv:2506.18228.
 
 \bibitem[Cardani et~al.(2023)Cardani, Colantoni, Cruciani, De~Dominicis,
@@ -183,6 +191,7 @@ S.~Kono, J.~Pan, M.~Chegnizadeh, X.~Wang, A.~Youssefi, M.~Scigliuzzo, and T.~J.
 \newblock Mechanically induced correlated errors on superconducting qubits with
   relaxation times exceeding 0.4~ms.
 \newblock \emph{Nature Communications}, 15:\penalty0 3950, 2024.
+\newblock \doi{10.1038/s41467-024-48230-3}.
 
 \bibitem[Anthony-Petersen et~al.(2024)Anthony-Petersen, Biekert, Bunker, Chang,
   Chang, Chaplinsky, Fascione, Fink, Garcia-Sciveres, Guo,
@@ -190,8 +199,8 @@ S.~Kono, J.~Pan, M.~Chegnizadeh, X.~Wang, A.~Youssefi, M.~Scigliuzzo, and T.~J.
 R.~Anthony-Petersen, A.~Biekert, R.~Bunker, C.~L. Chang, Y.-Y. Chang,
   L.~Chaplinsky, E.~Fascione, C.~W. Fink, M.~Garcia-Sciveres, R.~Guo, et~al.
 \newblock A stress-induced source of phonon bursts and quasiparticle poisoning.
-\newblock \emph{Nature Physics}, 20:\penalty0 1990--1998, 2024.
-\newblock arXiv:2208.02790.
+\newblock \emph{Nature Communications}, 15:\penalty0 6444, 2024.
+\newblock \doi{10.1038/s41467-024-50173-8}.
 
 \bibitem[Orrell and Loer(2021)]{Orrell2021}
 John~L. Orrell and Ben Loer.
@@ -212,7 +221,9 @@ Anuj~K. Nayak, Paul~G. Baity, Peter~J. Love, Nicholas Jeon, Byung-Jun Yoon,
   Adolfy Hoisie, and Lav~R. Varshney.
 \newblock Iterative decoding of stabilizer codes under radiation-induced
   correlated noise.
-\newblock \emph{arXiv preprint arXiv:2603.18231}, 2026.
+\newblock In \emph{2026 IEEE International Symposium on Information Theory
+  (ISIT)}, pages 1--6, 2026.
+\newblock \doi{10.1109/ISIT62367.2026.11653738}.
 \newblock arXiv:2603.18231.
 
 \bibitem[Suzuki et~al.(2022)Suzuki, Sugiyama, Arai, Liao, Inoue, and
@@ -231,6 +242,7 @@ Bernard~Ousmane Sane, Rodney Van~Meter, and Michal Hajdu{\v{s}}ek.
   code.
 \newblock In \emph{2023 IEEE International Conference on Quantum Computing and
   Engineering (QCE)}, pages 1378--1388, 2023.
+\newblock \doi{10.1109/QCE57702.2023.00156}.
 \newblock arXiv:2307.16533.
 
 \bibitem[Chadwick et~al.(2024)Chadwick, Kang, Viszlai, Lin, and
@@ -241,6 +253,7 @@ Jason~D. Chadwick, Christopher Kang, Joshua Viszlai, Sophia~Fuhui Lin, and
   factories.
 \newblock In \emph{2024 IEEE International Conference on Quantum Computing and
   Engineering (QCE)}, pages 1089--1101, 2024.
+\newblock \doi{10.1109/QCE60285.2024.00128}.
 \newblock arXiv:2405.00146.
 
 \bibitem[Kim(2026)]{Kim2026LatticeSurgery}
@@ -258,6 +271,12 @@ Qian Xu, Alireza Seif, Haoxiong Yan, Nam Mannucci, Bernard~Ousmane Sane, Rodney
 \newblock \emph{Physical Review Letters}, 129\penalty0 (24):\penalty0 240502,
   2022.
 \newblock \doi{10.1103/PhysRevLett.129.240502}.
+
+\bibitem[Grassl et~al.(1997)Grassl, Beth, and Pellizzari]{Grassl1997}
+Markus Grassl, Thomas Beth, and Thomas Pellizzari.
+\newblock Codes for the quantum erasure channel.
+\newblock \emph{Physical Review A}, 56\penalty0 (1):\penalty0 33--38, 1997.
+\newblock \doi{10.1103/PhysRevA.56.33}.
 
 \bibitem[Rains(1999)]{Rains1999}
 Eric~M. Rains.
@@ -281,6 +300,7 @@ E.~D. Marquardt, J.~P. Le, and R.~Radebaugh.
 \newblock Cryogenic material properties database.
 \newblock In \emph{Proceedings of the 11th International Cryocooler
   Conference}, pages 681--687. Springer, 2000.
+\newblock \doi{10.1007/0-306-47112-4_84}.
 
 \bibitem[Bardin et~al.(2019)Bardin, White, Giustina, Satzinger, Arya, Roushan,
   Chiaro, Kelly, Chen, Burkett, et~al.]{Bardin2019JSSC}
@@ -318,6 +338,14 @@ Marco Fellous-Asiani, Jing~Hao Chai, Robert~S. Whitney, Alexia Auff{\`e}ves,
 \newblock \emph{PRX Quantum}, 2\penalty0 (4):\penalty0 040335, 2021.
 \newblock \doi{10.1103/PRXQuantum.2.040335}.
 
+\bibitem[Santos et~al.(2026)Santos, Nath, Pezzutto, Savin, Meunier, and
+  Omar]{Santos2026SpinEnergy}
+Jo{\~a}o Santos, Jayshankar Nath, Marco Pezzutto, Valentin Savin, Tristan
+  Meunier, and Yasser Omar.
+\newblock Energetics of fault-tolerant spin-qubit quantum computation.
+\newblock \emph{arXiv preprint arXiv:2610.22199}, 2026.
+\newblock arXiv:2610.22199.
+
 \bibitem[Fellous-Asiani et~al.(2023)Fellous-Asiani, Chai, Thonnart, Ng,
   Whitney, and Auff{\`e}ves]{FellousAsiani2023}
 Marco Fellous-Asiani, Jing~Hao Chai, Yvain Thonnart, Hui~Khoon Ng, Robert~S.
@@ -334,17 +362,9 @@ S.~N. Saadatmand, Tyler~L. Wilson, Mark~J. Hodson, Mark Field, Simon~J. Devitt,
   Paler, et~al.
 \newblock Superconducting qubits in the millions: the potential and limitations
   of modularity.
-\newblock \emph{Physical Review Applied}, 2026.
+\newblock \emph{Physical Review Applied}, page 064038, 2026.
 \newblock \doi{10.1103/k3d5-v43c}.
 \newblock arXiv:2406.06015.
-
-\bibitem[Santos et~al.(2026)Santos, Nath, Pezzutto, Savin, Meunier, and
-  Omar]{Santos2026SpinEnergy}
-Jo{\~a}o Santos, Jayshankar Nath, Marco Pezzutto, Valentin Savin, Tristan
-  Meunier, and Yasser Omar.
-\newblock Energetics of fault-tolerant spin-qubit quantum computation.
-\newblock \emph{arXiv preprint arXiv:2610.22199}, 2026.
-\newblock arXiv:2610.22199.
 
 \bibitem[Navas et~al.(2024)Navas, Amsler, Gutsche, Hanhart, Hern{\'a}ndez-Rey,
   Louren{\c{c}}o, et~al.]{PDG2024}
