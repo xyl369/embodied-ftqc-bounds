@@ -8,6 +8,7 @@ Saadatmand NbTi), 5-parameter sensitivity analysis, and clean Physical Review pr
 """
 from __future__ import annotations
 
+import hashlib
 import json
 import re
 from pathlib import Path
@@ -152,3 +153,33 @@ def test_manuscript_and_bibtex_hygiene():
     m_abs = re.search(r"\\begin\{abstract\}(.*?)\\end\{abstract\}", tex, re.S)
     assert m_abs is not None
     assert len(m_abs.group(1).strip()) <= 1850
+
+
+def test_repository_metadata_and_release_integrity():
+    zenodo_meta = json.loads((ROOT / ".zenodo.json").read_text(encoding="utf-8"))
+    assert zenodo_meta["version"] == "2.2.0"
+    assert zenodo_meta["license"] == "MIT"
+
+    cff_txt = (ROOT / "CITATION.cff").read_text(encoding="utf-8")
+    assert 'version: "2.2.0"' in cff_txt
+    assert 'doi: "10.5281/zenodo.24885016"' in cff_txt
+    assert "https://github.com/xyl369/embodied-ftqc-bounds" in cff_txt
+
+    # Ensure zero machine-specific hardcoded paths in src/ (cross-machine reproducibility)
+    for py_file in sorted((ROOT / "src").glob("*.py")):
+        src_txt = py_file.read_text(encoding="utf-8")
+        assert "/Users/" not in src_txt and "/home/" not in src_txt, f"Hardcoded local path in {py_file.name}"
+
+    assert (ROOT / "data" / "companion_stim_calibration.json").exists()
+
+    sums_path = ROOT / "dist" / "SHA256SUMS.txt"
+    if sums_path.exists():
+        for line in sums_path.read_text(encoding="utf-8").splitlines():
+            line = line.strip()
+            if not line:
+                continue
+            expected_hash, filename = line.split(None, 1)
+            target = ROOT / "dist" / filename.strip()
+            assert target.exists(), f"Missing release artifact: {filename}"
+            actual_hash = hashlib.sha256(target.read_bytes()).hexdigest()
+            assert actual_hash == expected_hash, f"SHA-256 mismatch for {filename}"

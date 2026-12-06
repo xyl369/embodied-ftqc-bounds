@@ -34,6 +34,7 @@ from __future__ import annotations
 
 import json
 import math
+import os
 from pathlib import Path
 from typing import Callable, Dict, List, Optional, Tuple
 
@@ -133,10 +134,27 @@ def compute_tau_rec_s(code_name: str, d: int, t_cyc_s: float = T_CYC_S, t_ncx_s:
 
 def load_paper_a_stim_curves(paper_a_json: Path) -> Dict:
     """
-    Load verified dual-basis (Z + X) baseline Lambda (p=1e-3) and localized burst failure
-    curves directly from Paper A v1.1.0's paired-shot Stim+PyMatching output.
+    Load verified dual-basis (Z + X) baseline Lambda (p=1e-3) and localized 198 us
+    Z-biased phase-burst failure curves from either the bundled self-contained
+    calibration file (data/companion_stim_calibration.json) or a full companion
+    Stim+PyMatching output JSON.
     """
     data = json.loads(paper_a_json.read_text(encoding="utf-8"))
+    if "z_phase_198us_pts" in data and "Lambda_z" in data:
+        return {
+            "paper_a_version": str(data.get("paper_a_version", "1.3.0")),
+            "A0_z": float(data["A0_z"]),
+            "Lambda_z": float(data["Lambda_z"]),
+            "Lambda_z_se": float(data["Lambda_z_se"]),
+            "A0_x": float(data["A0_x"]),
+            "Lambda_x": float(data["Lambda_x"]),
+            "Lambda_x_se": float(data["Lambda_x_se"]),
+            "z_phase_198us_pts": {
+                int(d): {k: float(v) for k, v in vals.items()}
+                for d, vals in data["z_phase_198us_pts"].items()
+            },
+        }
+
     fit_z = data["suite_1_baseline"]["fits"]["z_1.0e-03"]
     fit_x = data["suite_1_baseline"]["fits"]["x_1.0e-03"]
 
@@ -297,9 +315,15 @@ def solve_ftqc_ceiling(
     return best
 
 
-def run_all_v2_phase_diagrams() -> Dict:
+def run_all_v2_phase_diagrams(companion_json: Optional[Path] = None) -> Dict:
     project_root = Path(__file__).resolve().parent.parent
-    paper_a_json = Path("/Users/xiaoyi/Desktop/Paper1A_SurfaceCode_Burst_Decoding/data/paper_a_burst_results.json")
+    env_override = os.environ.get("COMPANION_STIM_JSON")
+    if companion_json is not None:
+        paper_a_json = Path(companion_json)
+    elif env_override:
+        paper_a_json = Path(env_override)
+    else:
+        paper_a_json = project_root / "data" / "companion_stim_calibration.json"
     pa = load_paper_a_stim_curves(paper_a_json)
 
     loc_blind_fn = make_log_interpolator({d: v["blind"] for d, v in pa["z_phase_198us_pts"].items()})

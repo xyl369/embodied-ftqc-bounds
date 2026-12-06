@@ -2,10 +2,18 @@ cff-version: 1.2.0
 message: "If you use this software or phase-diagram dataset, please cite it as below."
 title: "Internal Background Limits, Modular Erasure Overhead, and Cryogenic Power Trade-offs in Superconducting Fault-Tolerant Quantum Computation"
 version: "2.2.0"
-date-released: "2026-12-02"
+date-released: "2026-12-03"
 license: "MIT"
 url: "https://github.com/xyl369/embodied-ftqc-bounds"
-doi: "10.5281/zenodo.24734478"
+repository-code: "https://github.com/xyl369/embodied-ftqc-bounds"
+doi: "10.5281/zenodo.24885016"
+identifiers:
+  - type: doi
+    value: "10.5281/zenodo.24885016"
+    description: "Zenodo archive for version 2.2.0"
+  - type: doi
+    value: "10.5281/zenodo.24734478"
+    description: "Zenodo Concept DOI (resolves to latest version)"
 authors:
   - family-names: "Li"
     given-names: "Xiaoyi"

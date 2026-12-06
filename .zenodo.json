@@ -1,6 +1,6 @@
 {
   "title": "Internal Background Limits, Modular Erasure Overhead, and Cryogenic Power Trade-offs in Superconducting Fault-Tolerant Quantum Computation",
-  "version": "2.2.0",,
+  "version": "2.2.0",
   "upload_type": "publication",
   "publication_type": "preprint",
   "license": "MIT",
@@ -9,6 +9,18 @@
       "name": "Li, Xiaoyi",
       "affiliation": "Independent Researcher",
       "orcid": "0009-0000-0482-2376"
+    }
+  ],
+  "related_identifiers": [
+    {
+      "identifier": "https://github.com/xyl369/embodied-ftqc-bounds/tree/v2.2.0",
+      "relation": "isSupplementTo",
+      "scheme": "url"
+    },
+    {
+      "identifier": "10.5281/zenodo.24884881",
+      "relation": "references",
+      "scheme": "doi"
     }
   ],
   "keywords": [

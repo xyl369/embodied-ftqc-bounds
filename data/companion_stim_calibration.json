@@ -1,0 +1,40 @@
+{
+  "paper_a_version": "1.3.0",
+  "source_note": "Dual-basis (Z+X) surface-code baseline fits (p_phys = 1e-3, t_cyc = 1.1 us) and 198 us Z-biased phase-burst failure rates (p_peak = 0.06, tau_cycles = 180) exported from the companion Stim+PyMatching decoding study (identical to 15 decimal places across v1.2.0 and v1.3.0).",
+  "A0_z": 0.01810621638453529,
+  "Lambda_z": 8.438089116994187,
+  "Lambda_z_se": 1.2159350046353965,
+  "A0_x": 0.013015358905019231,
+  "Lambda_x": 6.877684026338053,
+  "Lambda_x_se": 1.916536906120691,
+  "z_phase_198us_pts": {
+    "7": {
+      "blind": 0.3320666666666667,
+      "hard_erasure": 0.5042666666666666,
+      "soft_halo": 0.2828,
+      "bayes_conv": 0.26813333333333333,
+      "oracle": 0.24226666666666666
+    },
+    "9": {
+      "blind": 0.06333333333333334,
+      "hard_erasure": 0.3340666666666667,
+      "soft_halo": 0.03813333333333333,
+      "bayes_conv": 0.0338,
+      "oracle": 0.029133333333333334
+    },
+    "11": {
+      "blind": 0.006733333333333333,
+      "hard_erasure": 0.047933333333333335,
+      "soft_halo": 0.0034,
+      "bayes_conv": 0.0030666666666666668,
+      "oracle": 0.0026
+    },
+    "13": {
+      "blind": 0.0002666666666666667,
+      "hard_erasure": 0.0031333333333333335,
+      "soft_halo": 6.666666666666667e-05,
+      "bayes_conv": 6.666666666666667e-05,
+      "oracle": 6.666666666666667e-05
+    }
+  }
+}
