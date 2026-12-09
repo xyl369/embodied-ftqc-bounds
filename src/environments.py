@@ -1,6 +1,5 @@
 """
-Primary-Literature-Anchored Radiation, Radiopurity & Non-Ionizing Stress Benchmarks (Paper B, v2.1.0)
-=====================================================================================================
+External radiation, packaging radiopurity, and mechanical-stress burst-rate benchmarks.
 Models the total effective burst-inducing flux as:
     Phi_tot = Phi_ext + Phi_int,    where   Phi_int = Phi_int,rad + Phi_mech,eq
 

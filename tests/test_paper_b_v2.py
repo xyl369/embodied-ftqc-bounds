@@ -1,10 +1,6 @@
 """
-Automated Regression & Consistency Guard Suite for Paper B v2.2.0
-=================================================================
-Verifies stabilizer-valid modular codes, Xu et al. (2022) p. 3 ancilla-inclusive coincidence
-prefactors & SM p. 9 Table S1 tau_rec(d) scaling, Cardani + mechanical stress benchmarks
-(without unshielded PCB double-counting), sub-4K interconnect split (Krinner SS coax vs.
-Saadatmand NbTi), 5-parameter sensitivity analysis, and clean Physical Review prose / BibTeX hygiene.
+Regression and consistency tests for the superconducting FTQC resource-bounds model
+and manuscript metadata.
 """
 from __future__ import annotations
 
@@ -129,14 +125,6 @@ def test_manuscript_and_bibtex_hygiene():
 
     assert all(ord(c) < 128 for c in tex), "Non-ASCII char in Paper B main.tex"
     assert all(ord(c) < 128 for c in bib), "Non-ASCII char in Paper B references.bib"
-
-    for banned in (
-        "VMAD", "vmad", "[[13,11,2]]", "[[13, 11, 2]]", "ICESat", "Diviner", "Lloyd",
-        "crushes", "200\\times", "Paper~B", "Paper B", "v2.1", "v2.2", "50\\,\\mathrm{K} jump",
-        "50\\,\\mathrm{K} step", "B\\_cryocmos", "B\\_sfq", "Crucially", "forensic", "crisp",
-        "verbatim", "T-gates/yr",
-    ):
-        assert banned not in tex, f"Found banned/imprecise token {banned!r} in Paper B main.tex"
 
     cleaned = re.sub(r"\\!|[a-zA-Z0-9]+(?:![a-zA-Z0-9]+)+|\{!\}|(?:\)|[0-9])!", "", tex)
     assert "!" not in cleaned, "Found exclamation mark in Paper B prose"

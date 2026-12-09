@@ -18,7 +18,7 @@ This repository couples published ionizing and mechanical-stress burst benchmark
 - **Sub-$4\,\mathrm{K}$ cryogenic wiring comparison (`src/cryostat_model.py`):** Contrasts dissipative stainless-steel coaxial lines below $4\,\mathrm{K}$ ($23.34\,\mathrm{W/qubit}$ for $4\,\mathrm{K}$ Cryo-CMOS, $7.61\,\mathrm{W/qubit}$ for SFQ at $300\,\mathrm{K}$) against all-superconducting sub-$4\,\mathrm{K}$ links such as NbTi ($1.69\,\mathrm{W/qubit}$ Cryo-CMOS, $0.66\,\mathrm{W/qubit}$ SFQ; Saadatmand *et al.*, *Phys. Rev. Appl.* 2026).
 - **Chip-erasure fraction $\eta_{\mathrm{cat}}$ and five-parameter tornado sensitivity (`Fig. 2`, `Fig. 3b`):** Separates worst-case chip-erasure bounds ($\eta_{\mathrm{cat}} = 1$) from localized post-gap-engineering bursts ($\eta_{\mathrm{cat}} \in [0, 1]$, including $\eta_{\mathrm{cat}} = 0.01$ in text) and sweeps burst conversion $f_{\mathrm{hw}} \times [0.1, 10]$, qubit pitch $a_{\mathrm{pitch}} \in [0.5, 2.0]\,\mathrm{mm}$, chip-erasure fraction $\eta_{\mathrm{cat}} \in [0.1, 1.0]$ in the tornado bars, recovery duration $\tau_{\mathrm{rec}} \times [0.25, 2.0]$, and target failure budget $\varepsilon_{\mathrm{tot}} \in [10^{-3}, 10^{-1}]$.
 
-## For Editors and Peer Reviewers (60-Second Full Reproduction)
+## Reproducing the Results
 
 The entire numerical dataset, all four publication figures, automated regression tests, and release checksums can be independently reproduced from scratch in under 15 seconds on any standard laptop:
 

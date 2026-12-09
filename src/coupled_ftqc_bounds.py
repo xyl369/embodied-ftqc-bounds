@@ -1,34 +1,28 @@
 """
-Full-Stack Phase-Diagram Model of Superconducting FTQC under Coupled Radiopurity/Stress,
-Stabilizer-Valid Modular Erasure, and Dual-Envelope Cryogenic Bounds (Paper B, v2.1.0)
-========================================================================================
+Coupled superconducting FTQC resource model combining internal/external burst rates,
+stabilizer-valid modular erasure codes, and multi-stage cryogenic power budgets.
 
-Upgrades in v2.1.0 (incorporating full-text second-order forensic audit):
-  1. VERBATIM XU ET AL. (PRL 129, 240502, 2022) COINCIDENCE PREFACTOR & TABLE S1 tau_rec(d):
+Model components:
+  1. Modular erasure coincidence prefactor and distance-dependent recovery window
+     tau_rec(d) following Xu et al. (PRL 129, 240502, 2022):
      - Main text p. 3: includes active ancilla syndrome chip via (n+1)*lambda coincidence
        rate: Gamma_fail = n * lambda * [(n + 1) * lambda * tau_rec(d)]^(d_out - 1) / (d_out - 1)!
-       divided by k logical tiles (reproducing Xu p. 5 '5 hours' for [[4,1,2]] -> 5.14 h
-       and '51 days' for [[7,1,3]] -> 51.7 d verbatim!).
-     - Supplemental Material p. 9 Table S1: models distance-dependent sequential erasure-flag
+       divided by k logical tiles.
+     - Supplemental Material p. 9 Table S1: distance-dependent sequential erasure-flag
        recovery window tau_rec(d):
          * [[4,1,2]]: 5 t_SQ(d) + 6 t_NSCX(d) = d * (41 t_cyc + 6 t_NCX) = 46.9 us * d
          * [[7,1,3]]: 13 t_SQ(d) + 24 t_NSCX(d) = d * (157 t_cyc + 24 t_NCX) = 179.9 us * d
          * Even-[[4,2,2]]: 5 t_SQ(d) + 8 t_NSCX(d) = 60.7 us * d
          * Even-[[12,10,2]]: 5 t_SQ(d) + 24 t_NSCX(d) = 171.1 us * d
-       while retaining parameterized tau_rec sensitivity sweeps [25, 2000] us covering
-       Knill QEC (210-342 us at d=10) and parallel multi-ancilla acceleration.
-  2. SUB-4K INTERCONNECT ARCHITECTURE SPLIT (KRINNER 2019 SS COAX vs. SAADATMAND 2026 NbTi):
-     Explicitly contrasts dissipative stainless-steel sub-4K coax (`B_cryocmos_4K`: 23.3 W/q,
-     `B_sfq_4K`: 7.61 W/q) against all-superconducting NbTi sub-4K interconnects anchored to
-     Saadatmand et al. (PRApplied 2026, Table II: `B_cryocmos_4K_nbti`: 1.76 W/q,
-     `B_sfq_4K_nbti`: 0.77 W/q), delineating the exact physical condition for the 1 MW thermal wall.
-  3. SIMULTANEOUS DUAL-BASIS (X + Z) BASELINE QEC & EXACT INTEGER PARALLELISM:
-     Uses eps_base(d) = eps_Z(d) + eps_X(d) from Paper A v1.1.0 and exact integer module
-     throughput floor(P_env / P_min) * T_yr / t_dist(d).
-  4. GENERALIZED INTERNAL FLUX Phi_int = Phi_int,rad + Phi_mech,eq:
-     Incorporates non-radiogenic mechanical vibration (Kono et al. 2024) and cryogenic
-     stress-relaxation phonon bursts (Anthony-Petersen et al. 2024) alongside Cardani (2023)
-     and De Dominicis (2026) radiopurity benchmarks.
+       plus parameterized tau_rec sensitivity sweeps [25, 2000] us covering Knill QEC
+       and parallel multi-ancilla recovery.
+  2. Sub-4 K interconnect comparison (Krinner 2019 stainless-steel coax vs.
+     Saadatmand 2026 all-superconducting NbTi links).
+  3. Simultaneous dual-basis (X + Z) baseline logical error scaling eps_base(d) =
+     eps_Z(d) + eps_X(d) and integer module parallelism floor(P_env / P_min) * T_yr / t_dist(d).
+  4. Generalized internal burst flux Phi_int = Phi_int,rad + Phi_mech,eq combining
+     packaging radiopurity (Cardani 2023; De Dominicis 2026) with non-ionizing mechanical
+     and stress-relaxation phonon bursts (Kono 2024; Anthony-Petersen 2024).
 """
 from __future__ import annotations
 
