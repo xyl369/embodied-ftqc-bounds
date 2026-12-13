@@ -4,8 +4,21 @@
 **Version:** `2.2.0` (2026-12-03)  
 **Repository:** [https://github.com/xyl369/embodied-ftqc-bounds](https://github.com/xyl369/embodied-ftqc-bounds)  
 **Zenodo DOI (`v2.2.0`):** [10.5281/zenodo.24885016](https://doi.org/10.5281/zenodo.24885016) (Concept DOI: [10.5281/zenodo.24734478](https://doi.org/10.5281/zenodo.24734478))  
+**Preprint PDF:** [manuscript/main.pdf](manuscript/main.pdf)  
 **Companion Decoding Study:** [surface-code-burst-decoding (`v1.3.0`)](https://github.com/xyl369/surface-code-burst-decoding) ([Zenodo DOI: 10.5281/zenodo.24884881](https://doi.org/10.5281/zenodo.24884881))  
 **License:** MIT
+
+## Key Findings at a Glance
+
+- **Internal PCB radioactivity and mechanical stress cap deep-underground FTQC:** In the chip-erasure limit ($\eta_{\mathrm{cat}} = 1$), commercial FR408HR PCBs restrict a $10\,\mathrm{MW}$ deep-underground `[[4,1,2]]` processor to $1.64\times 10^9$ $T$-gates/yr (`661x` below the $1.08\times 10^{12}$ power-limited ceiling), and unisolated $10\,\mathrm{mHz}$ stress bursts cap it at $4.29\times 10^8$.
+- **All-superconducting sub-4 K wiring removes the 1 MW conduction wall:** Replacing stainless-steel coaxial lines (`23.34 W/q` Cryo-CMOS, `7.61 W/q` SFQ at $300\,\mathrm{K}$) with NbTi links (`1.69 / 0.66 W/q`) lowers modular turn-on power from `0.3–1 MW` to `10–30 kW`.
+- **Stabilizer-valid even-block-length outer erasure codes:** Binary `[[n, n-2, 2]]` distance-2 erasure codes require even $n$ ($S_1 S_2 = (-1)^n S_2 S_1$), modeled with ancilla-inclusive $(n+1)\lambda$ coincidence and linear $\tau_{\mathrm{rec}}(d)$.
+
+![Internal Radiopurity Lockout and Overburden Phase Diagram](figures/fig1_radiopurity_lockout_phase.png)
+*Figure 1: One-year reliable $T$-gate throughput ($N_T^{\max}$ at $\varepsilon_{\mathrm{tot}} = 10^{-2}$) across shielding depths and internal PCB / mechanical-stress backgrounds.*
+
+![Dual-Envelope Cryogenic Power and Five-Parameter Sensitivity](figures/fig3_dual_envelope_cryostat.png)
+*Figure 3: Sub-4 K stainless-steel vs. NbTi cryogenic wiring power budgets and five-parameter tornado sensitivity analysis.*
 
 ## Overview
 
