@@ -1,10 +1,18 @@
-# Reliability and power budgets for superconducting quantum computers
+# Modular quantum computing and resource estimates
+
+## Erasure statistics for layout and code selection · Work in progress
+
+Which records of simultaneous erasures should a modular processor retain? I compare the information needed to rank layouts of one code with the information needed to choose a code family under power, time and risk constraints. The [seven-site example](https://xyl369.github.io/vmad-research/#code-selection) illustrates the first decision with synthetic inputs. The manuscript is in preparation.
+
+## Earlier study of superconducting resource budgets
 
 **Xiaoyi Li** · Independent researcher · [ORCID](https://orcid.org/0009-0000-0482-2376) · Preprint v2.2.0 · 3 December 2026
 
 [Read the preprint (PDF)](manuscript/main.pdf) · [Numerical results](data/coupled_ftqc_v2_results.json) · [Model](src/coupled_ftqc_bounds.py) · [Zenodo DOI](https://doi.org/10.5281/zenodo.24885016)
 
-**How many logical T gates can a device run in one year under a power limit and a 1% total logical failure budget?** For each candidate code distance the model computes both ceilings, takes the smaller one, and then optimizes over distance. These are conditional engineering estimates. The study does not report measurements of a working processor.
+The files, release and DOI here belong to **v2.2.0**. The [model](src/coupled_ftqc_bounds.py#L281-L298) optimizes a conditional annual T-gate estimate over code distance under a power cap and a 1% budget for the errors it counts.
+
+**Scope clarification · 16 December 2026.** The model does not separately budget residual errors in distilled magic states or verify that a matching factory schedule can deliver them. Its gate counts cannot establish that an entire computation would finish within a 1% failure budget.
 
 ## One comparison to reproduce
 
@@ -17,7 +25,7 @@ The following [10 MW estimates](data/coupled_ftqc_v2_results.json) use the deep 
 
 The ratio of about 661 compares **two background assumptions**. Switching off the PCB term is a counterfactual. At η<sub>cat</sub> = 1 the localized-burst contribution vanishes, so changing the local decoder cannot explain the difference.
 
-A separate [cryogenic comparison](data/coupled_ftqc_v2_results.json#L20471-L20480) holds the ambient temperature at 300 K and uses 4 K Cryo-CMOS control. Changing the sub-4 K lines from stainless steel to NbTi lowers modeled input power per physical qubit from 23.34 W to 1.69 W under the engineering assumptions.
+A separate [cryogenic comparison](data/coupled_ftqc_v2_results.json#L20471-L20480) holds the ambient temperature at 300 K and uses 4 K Cryo-CMOS control. The stainless-steel and NbTi configurations give 23.34 W and 1.69 W per physical qubit, respectively. The [configurations](src/cryostat_model.py#L162-L201) also differ in the 4 K readout budget and lower-stage heat loads. This comparison cannot isolate the effect of cable material.
 
 ## Reproduce from a clean checkout
 
