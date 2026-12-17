@@ -1,16 +1,26 @@
 # Modular quantum computing and resource estimates
 
-## Erasure statistics for layout and code selection · Work in progress
+**Xiaoyi Li** · Independent researcher · [ORCID](https://orcid.org/0009-0000-0482-2376)
 
-Which records of simultaneous erasures should a modular processor retain? I compare the information needed to rank layouts of one code with the information needed to choose a code family under power, time and risk constraints. The [seven-site example](https://xyl369.github.io/vmad-research/#code-selection) illustrates the first decision with synthetic inputs. The manuscript is in preparation.
+This repository contains the [superconducting resource model v2.2.0](https://doi.org/10.5281/zenodo.24885016). A separate preprint on erasure statistics cites that model as reference [42] and has its own DOI, version history and reproduction package.
+
+## Erasure statistics · Separate preprint v1.0.0 · 17 December 2026
+
+**[Which erasure statistics suffice for layout and code selection in modular quantum computing?](https://doi.org/10.5281/zenodo.25320659)**
+
+[Read the paper (PDF)](https://zenodo.org/records/25320659/files/Erasure_Statistics_for_Layout_and_Code_Selection.pdf) · [Reproduction package (ZIP)](https://zenodo.org/records/25320659/files/Erasure_Statistics_Reproducibility.zip) · [DOI 10.5281/zenodo.25320659](https://doi.org/10.5281/zenodo.25320659) · [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
+
+Which records of simultaneous erasures should a modular processor retain? The [seven-site example](https://xyl369.github.io/vmad-research/#code-selection) shows two synthetic erasure models with identical single-site and pair rates that favor opposite layouts of the Steane code. Theorems 6 and 7 examine a different decision. On a fixed grid of designs, selecting the code family with the lowest feasible installed power requires 16 prespecified linear means of the erasure distribution in the reference model. One suffices when inner patches fail independently and any patch fault counts as a block failure. Choosing a layout within that family can still require more information.
+
+For this study, extract the Zenodo ZIP and open `reproduction/README.md`. From the `reproduction/` directory, run `python3 -B verify_all.py` with Python 3.10 or newer to check the reference outputs offline. The instructions below apply to the earlier resource model.
 
 ## Earlier study of superconducting resource budgets
 
-**Xiaoyi Li** · Independent researcher · [ORCID](https://orcid.org/0009-0000-0482-2376) · Preprint v2.2.0 · 3 December 2026
+**Preprint v2.2.0 · 3 December 2026**
 
-[Read the preprint (PDF)](manuscript/main.pdf) · [Numerical results](data/coupled_ftqc_v2_results.json) · [Model](src/coupled_ftqc_bounds.py) · [Zenodo DOI](https://doi.org/10.5281/zenodo.24885016)
+[Read the paper (PDF)](manuscript/main.pdf) · [Numerical results](data/coupled_ftqc_v2_results.json) · [Model](src/coupled_ftqc_bounds.py) · [DOI 10.5281/zenodo.24885016](https://doi.org/10.5281/zenodo.24885016)
 
-The files, release and DOI here belong to **v2.2.0**. The [model](src/coupled_ftqc_bounds.py#L281-L298) optimizes a conditional annual T-gate estimate over code distance under a power cap and a 1% budget for the errors it counts.
+The files, GitHub release and [citation metadata](CITATION.cff) here belong to **v2.2.0**. The [model](src/coupled_ftqc_bounds.py#L281-L298) optimizes a conditional annual T-gate estimate over code distance under a power cap and a 1% budget for the errors it counts.
 
 **Scope clarification · 16 December 2026.** The model does not separately budget residual errors in distilled magic states or verify that a matching factory schedule can deliver them. Its gate counts cannot establish that an entire computation would finish within a 1% failure budget.
 
@@ -29,7 +39,7 @@ A separate [cryogenic comparison](data/coupled_ftqc_v2_results.json#L20471-L2048
 
 ## Reproduce from a clean checkout
 
-**Reproduction note · 14 December 2026.** The original v2.2.0 source archive expects an external calibration at a machine-specific path. Use this branch or [the self-contained code snapshot](https://github.com/xyl369/embodied-ftqc-bounds/tree/e56deb18507c0ece9e0fe8abd5869b5b4ab200ad), which includes [the calibration](data/companion_stim_calibration.json). The original Zenodo record remains available for citation.
+**Reproduction note · 14 December 2026.** The original v2.2.0 source archive expects an external calibration at a machine-specific path. Use this branch or [the self-contained code snapshot](https://github.com/xyl369/embodied-ftqc-bounds/tree/e56deb18507c0ece9e0fe8abd5869b5b4ab200ad), which includes [the calibration](data/companion_stim_calibration.json). The [v2.2.0 Zenodo description](https://doi.org/10.5281/zenodo.24885016) includes the scope and reproduction clarifications as of 17 December. The archived files are unchanged.
 
 Run these commands in a fresh checkout using Python 3.12 and [uv](https://docs.astral.sh/uv/). The model and plotting commands overwrite generated results and figures.
 
