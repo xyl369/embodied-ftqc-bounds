@@ -14,6 +14,12 @@ Which records of simultaneous erasures should a modular processor retain? The [s
 
 For this study, extract the Zenodo ZIP and open `reproduction/README.md`. From the `reproduction/` directory, run `python3 -B verify_all.py` with Python 3.10 or newer to check the reference outputs offline. The instructions below apply to the earlier resource model.
 
+### Author contribution and AI assistance
+
+Xiaoyi Li set the research direction and specified that the analysis should establish how many means are necessary and sufficient for code-family selection and how that number depends on the assumed fault model. As sole author, Li reviewed the manuscript and takes responsibility for the research design, mathematical analysis, computational results and their interpretation.
+
+OpenAI Codex and Google Gemini (via Antigravity) assisted with the literature search, mathematical arguments and counterexamples, code, numerical analysis and manuscript review. Gemini helped construct the two-point example in Fig. 1. AI assistance extended to the derivation and computational testing of Theorems 6 and 7. Codex drafted and revised the English text and wrote the plotting code. [AI disclosure in the preprint, p. 25](https://zenodo.org/records/25320659/files/Erasure_Statistics_for_Layout_and_Code_Selection.pdf#page=25).
+
 ## Earlier study of superconducting resource budgets
 
 **Preprint v2.2.0 · 3 December 2026**
